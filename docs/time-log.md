@@ -8,6 +8,7 @@ Times are from the system clock (`date`) and git commit timestamps, in EST. The 
 | 2026-12-21 | 16:12 | 16:13 | 1 | Repo setup | commit e6de88a 16:13:10 |
 | 2026-12-21 | 16:13 | 16:24 | 11 | Model-access cost check, UI design research, design prompt | Between commits; data/additions.json written 16:25:47 |
 | 2026-12-21 | 16:24 | 16:27 | 3 | Stage 1, dataset extension and reference cases | commit 1b64c32 16:27:19 |
-| 2026-12-21 | 16:27 | 16:30 | 3 | Review of stage 1, time tracking set up | `date` 16:30:17 |
+| 2026-12-21 | 16:27 | 16:31 | 4 | Review of stage 1, time tracking set up | `date` at pause |
+| 2026-12-21 | 16:31 | | | **Break (not counted)** | Candidate paused |
 
-**Running total: 30 minutes**
+**Running total: 31 minutes**
