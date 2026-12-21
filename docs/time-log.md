@@ -1,0 +1,13 @@
+# Time log
+
+Times are from the system clock (`date`) and git commit timestamps, in EST. The 8-hour budget covers everything: reading, data, build, documentation.
+
+| Date | Start | End | Minutes | Work | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-21 | 16:00 | 16:12 | 12 | Read the brief and starter pack, settled questions about setup | Start time reported by candidate; repo folder created 16:12:48 |
+| 2026-12-21 | 16:12 | 16:13 | 1 | Repo setup | commit e6de88a 16:13:10 |
+| 2026-12-21 | 16:13 | 16:24 | 11 | Model-access cost check, UI design research, design prompt | Between commits; data/additions.json written 16:25:47 |
+| 2026-12-21 | 16:24 | 16:27 | 3 | Stage 1, dataset extension and reference cases | commit 1b64c32 16:27:19 |
+| 2026-12-21 | 16:27 | 16:30 | 3 | Review of stage 1, time tracking set up | `date` 16:30:17 |
+
+**Running total: 30 minutes**
