@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales Investigator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand">Sales Investigator</div>
+      <button class="btn btn-quiet" type="button">+ New investigation</button>
+      <div class="rail-label">Saved</div>
+      <nav class="rail-list" id="rail-list"></nav>
+      <div class="rail-foot">
+        <div class="rail-label">Data</div>
+        <div class="rail-meta">investigation.sqlite<br>3 tables, read-only</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="ask">
+        <div class="eyebrow">Investigation</div>
+        <form class="ask-row" onsubmit="return false">
+          <input class="ask-input" id="question" type="text" aria-label="Question">
+          <button class="btn btn-primary" type="submit">Ask</button>
+        </form>
+        <div class="chips" id="chips"></div>
+      </section>
+
+      <section class="answer">
+        <div class="answer-meta">
+          <span class="badge" id="status-badge"></span>
+          <span class="mono muted" id="answer-meta"></span>
+        </div>
+        <h1 class="headline" id="headline"></h1>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title" id="kpi-title"></h2>
+        <div class="kpis" id="kpis"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title" id="bridge-title"></h2>
+        <div id="bridge"></div>
+      </section>
+
+      <section class="card">
+        <div class="eyebrow followup-tag">Follow-up · Break that down by customer segment</div>
+        <h2 class="section-title" id="segment-title"></h2>
+        <div class="table-wrap" id="segments"></div>
+        <p class="footnote" id="segment-note"></p>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Refunds explain the drop. The data can't say why refunds rose.</h2>
+        <div class="grid-2 tight">
+          <div>
+            <div class="eyebrow">What the data shows</div>
+            <ul class="facts" id="facts"></ul>
+          </div>
+          <div>
+            <div class="eyebrow">What it can't tell us</div>
+            <ul class="facts gaps" id="gaps"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="evidence-head">
+          <h2 class="section-title" id="evidence-title"></h2>
+          <div class="attempts" id="attempts"></div>
+        </div>
+        <div id="evidence"></div>
+        <details class="defs">
+          <summary class="mono">Definitions and assumptions sent to the model</summary>
+          <ul id="definitions"></ul>
+        </details>
+      </section>
+
+      <section class="card followup">
+        <form class="ask-row" onsubmit="return false">
+          <input class="ask-input" type="text" placeholder="Ask a follow-up, e.g. Which orders did the September refunds come from?" aria-label="Follow-up question">
+          <button class="btn btn-primary" type="submit">Follow up</button>
+        </form>
+        <div class="export-row">
+          <button class="btn btn-quiet" type="button">Export Markdown</button>
+          <button class="btn btn-quiet" type="button">Export JSON</button>
+          <span class="mono muted">Report includes question, definitions, assumptions, every query and result, and the explanation.</span>
+        </div>
+      </section>
+
+      <footer class="mono muted foot">Mockup. Figures come from data/expected-results.json. Query log entries are illustrative and were not executed by a model.</footer>
+    </main>
+  </div>
+  <script src="mock-investigation.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
