@@ -1,0 +1,105 @@
+{
+  "scope": "expanded dataset: data/starter/seed.json + data/additions.json",
+  "method": "plain Python over JSON rows (data/compute_expected.py); no SQL, no application code",
+  "units": "integer USD cents; UTC dates; half-open periods [start, end_exclusive)",
+  "seed_expectations_rechecked": true,
+  "periods": {
+    "2026-07": {
+      "start": "2026-07-01",
+      "end_exclusive": "2026-08-01",
+      "gross_cents": 18000,
+      "refunds_cents": 0,
+      "net_cents": 18000,
+      "by_segment": {
+        "large": {
+          "gross_cents": 8000,
+          "refunds_cents": 0,
+          "net_cents": 8000
+        },
+        "small": {
+          "gross_cents": 10000,
+          "refunds_cents": 0,
+          "net_cents": 10000
+        }
+      }
+    },
+    "2026-08": {
+      "start": "2026-08-01",
+      "end_exclusive": "2026-09-01",
+      "gross_cents": 95000,
+      "refunds_cents": 1500,
+      "net_cents": 93500,
+      "by_segment": {
+        "large": {
+          "gross_cents": 67000,
+          "refunds_cents": 0,
+          "net_cents": 67000
+        },
+        "small": {
+          "gross_cents": 28000,
+          "refunds_cents": 1500,
+          "net_cents": 26500
+        }
+      }
+    },
+    "2026-09": {
+      "start": "2026-09-01",
+      "end_exclusive": "2026-10-01",
+      "gross_cents": 95500,
+      "refunds_cents": 11500,
+      "net_cents": 84000,
+      "by_segment": {
+        "large": {
+          "gross_cents": 67000,
+          "refunds_cents": 4000,
+          "net_cents": 63000
+        },
+        "small": {
+          "gross_cents": 28500,
+          "refunds_cents": 7500,
+          "net_cents": 21000
+        }
+      }
+    },
+    "2026-10": {
+      "start": "2026-10-01",
+      "end_exclusive": "2026-11-01",
+      "gross_cents": 25000,
+      "refunds_cents": 2000,
+      "net_cents": 23000,
+      "by_segment": {
+        "large": {
+          "gross_cents": 12000,
+          "refunds_cents": 0,
+          "net_cents": 12000
+        },
+        "small": {
+          "gross_cents": 13000,
+          "refunds_cents": 2000,
+          "net_cents": 11000
+        }
+      }
+    }
+  },
+  "aug_to_sep": {
+    "gross_change_cents": 500,
+    "refunds_change_cents": 10000,
+    "net_change_cents": -9500
+  },
+  "multi_refund_orders": [
+    {
+      "order_id": "O3",
+      "order_amount_cents": 5000,
+      "refund_ids": [
+        "RF2",
+        "RF3"
+      ],
+      "refunds_total_cents": 3000
+    }
+  ],
+  "faulty_join_gross_cents": {
+    "2026-08": 95000,
+    "2026-09": 100500,
+    "note": "Wrong on purpose: joining refund rows to orders before summing repeats order amounts."
+  }
+}

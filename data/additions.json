@@ -1,0 +1,50 @@
+{
+  "_about": "Handwritten fictional rows added on top of data/starter/seed.json. No randomness. Each row's purpose is in data/README.md. Segments reuse the seed's two values (small, large); no new segment was invented.",
+  "customers": [
+    {"customer_id": "C3", "segment": "small"},
+    {"customer_id": "C4", "segment": "small"},
+    {"customer_id": "C5", "segment": "small"},
+    {"customer_id": "C6", "segment": "large"},
+    {"customer_id": "C7", "segment": "large"},
+    {"customer_id": "C8", "segment": "small"},
+    {"customer_id": "C9", "segment": "large"},
+    {"customer_id": "C10", "segment": "small"}
+  ],
+  "orders": [
+    {"order_id": "O5",  "customer_id": "C3",  "order_date": "2026-08-01", "amount_cents": 4000},
+    {"order_id": "O6",  "customer_id": "C4",  "order_date": "2026-08-03", "amount_cents": 6000},
+    {"order_id": "O7",  "customer_id": "C6",  "order_date": "2026-08-07", "amount_cents": 20000},
+    {"order_id": "O8",  "customer_id": "C7",  "order_date": "2026-08-12", "amount_cents": 15000},
+    {"order_id": "O9",  "customer_id": "C5",  "order_date": "2026-08-15", "amount_cents": 3500},
+    {"order_id": "O10", "customer_id": "C9",  "order_date": "2026-08-18", "amount_cents": 18000},
+    {"order_id": "O11", "customer_id": "C8",  "order_date": "2026-08-22", "amount_cents": 2500},
+    {"order_id": "O12", "customer_id": "C10", "order_date": "2026-08-27", "amount_cents": 7000},
+    {"order_id": "O13", "customer_id": "C6",  "order_date": "2026-08-31", "amount_cents": 9000},
+
+    {"order_id": "O14", "customer_id": "C3",  "order_date": "2026-09-01", "amount_cents": 4500},
+    {"order_id": "O15", "customer_id": "C4",  "order_date": "2026-09-04", "amount_cents": 6500},
+    {"order_id": "O16", "customer_id": "C6",  "order_date": "2026-09-06", "amount_cents": 19000},
+    {"order_id": "O17", "customer_id": "C7",  "order_date": "2026-09-11", "amount_cents": 16000},
+    {"order_id": "O18", "customer_id": "C5",  "order_date": "2026-09-14", "amount_cents": 3000},
+    {"order_id": "O19", "customer_id": "C9",  "order_date": "2026-09-17", "amount_cents": 17500},
+    {"order_id": "O20", "customer_id": "C8",  "order_date": "2026-09-23", "amount_cents": 2000},
+    {"order_id": "O21", "customer_id": "C10", "order_date": "2026-09-26", "amount_cents": 7500},
+    {"order_id": "O22", "customer_id": "C7",  "order_date": "2026-09-30", "amount_cents": 9500},
+
+    {"order_id": "O23", "customer_id": "C2",  "order_date": "2026-07-20", "amount_cents": 8000},
+    {"order_id": "O24", "customer_id": "C5",  "order_date": "2026-07-31", "amount_cents": 3000},
+    {"order_id": "O25", "customer_id": "C6",  "order_date": "2026-10-01", "amount_cents": 12000},
+    {"order_id": "O26", "customer_id": "C3",  "order_date": "2026-10-05", "amount_cents": 4000},
+    {"order_id": "O27", "customer_id": "C10", "order_date": "2026-07-10", "amount_cents": 2500},
+    {"order_id": "O28", "customer_id": "C4",  "order_date": "2026-10-12", "amount_cents": 6000},
+    {"order_id": "O29", "customer_id": "C8",  "order_date": "2026-10-20", "amount_cents": 3000},
+    {"order_id": "O30", "customer_id": "C1",  "order_date": "2026-07-05", "amount_cents": 4500}
+  ],
+  "refunds": [
+    {"refund_id": "RF4", "order_id": "O9",  "refund_date": "2026-08-28", "amount_cents": 500},
+    {"refund_id": "RF5", "order_id": "O13", "refund_date": "2026-09-03", "amount_cents": 4000},
+    {"refund_id": "RF6", "order_id": "O18", "refund_date": "2026-09-16", "amount_cents": 3000},
+    {"refund_id": "RF7", "order_id": "O20", "refund_date": "2026-09-30", "amount_cents": 1500},
+    {"refund_id": "RF8", "order_id": "O15", "refund_date": "2026-10-01", "amount_cents": 2000}
+  ]
+}

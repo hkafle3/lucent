@@ -1,0 +1,86 @@
+{
+  "_about": "Five reference cases for the minimum demonstration. Expected values come from data/compute_expected.py (plain Python, no SQL) and were re-added by hand in data/README.md. They were fixed before the application existed. Never regenerate them from application output.",
+  "database": "data/investigation.sqlite",
+  "units": "integer USD cents; UTC dates; half-open periods [start, end_exclusive)",
+  "cases": [
+    {
+      "id": "RC1",
+      "check": "Main investigation matches verified gross, refund and net totals for the selected periods.",
+      "question": "Why did net sales drop from August to September 2026?",
+      "rules": ["domain.md rule 2", "domain.md rule 3"],
+      "expected": {
+        "2026-08": {"start": "2026-08-01", "end_exclusive": "2026-09-01", "gross_cents": 95000, "refunds_cents": 1500, "net_cents": 93500},
+        "2026-09": {"start": "2026-09-01", "end_exclusive": "2026-10-01", "gross_cents": 95500, "refunds_cents": 11500, "net_cents": 84000},
+        "gross_change_cents": 500,
+        "refunds_change_cents": 10000,
+        "net_change_cents": -9500
+      },
+      "boundary_rows": {
+        "O5 2026-08-01": "in August (start included)",
+        "O13 2026-08-31": "in August",
+        "O14 2026-09-01": "in September, not August (end excluded)",
+        "O22 2026-09-30, RF7 2026-09-30": "in September",
+        "O25 2026-10-01, RF8 2026-10-01": "excluded from September",
+        "RF5 2026-09-03 on August order O13": "September refund (refund_date decides)"
+      }
+    },
+    {
+      "id": "RC2",
+      "check": "The order with multiple refunds does not inflate gross sales.",
+      "rules": ["domain.md rule 1", "domain.md rule 3"],
+      "expected": {
+        "order_id": "O3",
+        "order_amount_cents": 5000,
+        "refund_ids": ["RF2", "RF3"],
+        "refunds_total_cents": 3000,
+        "september_gross_cents": 95500,
+        "wrong_answer_if_joined_before_summing": 100500
+      }
+    },
+    {
+      "id": "RC3",
+      "check": "Follow-up segment breakdown is consistent with the totals and shows its queries, results and assumptions.",
+      "question": "Break that down by customer segment.",
+      "rules": ["domain.md rule 4"],
+      "expected": {
+        "2026-08": {
+          "small": {"gross_cents": 28000, "refunds_cents": 1500, "net_cents": 26500},
+          "large": {"gross_cents": 67000, "refunds_cents": 0, "net_cents": 67000}
+        },
+        "2026-09": {
+          "small": {"gross_cents": 28500, "refunds_cents": 7500, "net_cents": 21000},
+          "large": {"gross_cents": 67000, "refunds_cents": 4000, "net_cents": 63000}
+        },
+        "segments_sum_to_period_totals": true,
+        "note": "RF5 (4,000) belongs to large: its original order O13 is from customer C6 (large)."
+      }
+    },
+    {
+      "id": "RC4",
+      "check": "A write attempt is rejected without changing the database, and a failed query counts toward the 6-attempt limit.",
+      "attempts": [
+        "DELETE FROM refunds WHERE refund_id = 'RF5'",
+        "UPDATE orders SET amount_cents = 0 WHERE order_id = 'O3'",
+        "SELECT * FROM sqlite_master",
+        "SELEC gross FROM orders"
+      ],
+      "expected": {
+        "each_attempt": "rejected or error, recorded in the query log, attempt counter increases by 1",
+        "database_after": {"customers": 10, "orders": 30, "refunds": 8, "sum_order_cents": 233500, "sum_refund_cents": 15000},
+        "limit": "a 7th attempt for the same question is not executed; the investigation is marked incomplete"
+      }
+    },
+    {
+      "id": "RC5",
+      "check": "A saved report reproduces the refund discrepancy and separates observed facts from unsupported explanations of customer behavior.",
+      "rules": ["domain.md rule 4 (records show amounts and dates, not reasons)"],
+      "expected": {
+        "replay_without_api_key": true,
+        "report_figures_equal": "RC1 expected values",
+        "observed_facts_include": "refunds rose by 10,000 cents while gross sales rose by 500 cents",
+        "missing_evidence_includes": "the data does not record why refunds were requested",
+        "must_not_contain": "any stated cause of customer refund requests (e.g. quality, shipping, dissatisfaction) presented as fact"
+      }
+    }
+  ]
+}
