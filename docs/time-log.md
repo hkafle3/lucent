@@ -14,4 +14,4 @@ Times are from the system clock (`date`) and git commit timestamps, in EST. The 
 | 2026-12-21 | 16:45 | 2026-12-22 15:12 | 0 | **Break (not counted)** | Resumed 2026-12-22 15:12:43 |
 | 2026-12-22 | 15:12 | 15:33 | 21 | MVP: query tool, model loop, replay, API, page, simplification pass | commits f08ecec to the simplification commit |
 
-**Running total: 58 minutes**
+**Running total: 55 minutes**
