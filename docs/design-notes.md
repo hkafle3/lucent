@@ -40,5 +40,16 @@ its own commit and checked in the browser before moving on.
 Every brief requirement for the page is still present: question input, explanation, chart and
 table, inspectable SQL and results, follow-up, and export.
 
+## Second pass
+
+- The four-bar bridge became one bar per period: gross sales split into net (bottom) and refunds
+  (top). The change is written on the chart as a short sum, "Gross rose $5.00, Refunds rose
+  $100.00, Net fell $95.00", so no caption is needed. Phones get their own chart layout.
+- Labels and captions use Figtree instead of the system monospace font. Only SQL stays monospaced,
+  in IBM Plex Mono.
+- Repeated labels were cut: page and section labels, the sidebar workspace line, colour squares,
+  keyboard hints, tile from-to lines, query timings and the totals note (now shown only on a
+  mismatch).
+
 Accessibility work (colour contrast, not relying on colour alone, keyboard and screen reader
 checks) is the next pass.
