@@ -11,6 +11,7 @@ Times are from the system clock (`date`) and git commit timestamps, in EST. The 
 | 2026-12-21 | 16:27 | 16:31 | 4 | Review of stage 1, time tracking set up | `date` at pause |
 | 2026-12-21 | 16:31 | 16:42 | 0 | **Break (not counted)** | Candidate paused; resumed 16:42:29 |
 | 2026-12-21 | 16:42 | 16:45 | 3 | UI skeleton (static mockup of the investigation page) | `date` at resume and pause |
-| 2026-12-21 | 16:45 | | | **Break (not counted)** | Candidate paused |
+| 2026-12-21 | 16:45 | 2026-12-22 15:12 | 0 | **Break (not counted)** | Resumed 2026-12-22 15:12:43 |
+| 2026-12-22 | 15:12 | 15:33 | 21 | MVP: query tool, model loop, replay, API, page, simplification pass | commits f08ecec to the simplification commit |
 
-**Running total: 34 minutes**
+**Running total: 58 minutes**
