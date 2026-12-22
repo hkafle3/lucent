@@ -233,6 +233,7 @@
     $("facts").innerHTML = report.facts.map((f) => `<li>${esc(f.text)}${src(f.source_query)}</li>`).join("");
     $("gaps").innerHTML = report.missing_evidence.map((g) => `<li>${esc(g)}</li>`).join("") || "<li>None stated.</li>";
     $("assumptions").innerHTML = report.assumptions.map((g) => `<li>${esc(g)}</li>`).join("") || "<li>None stated.</li>";
+    $("assumptions-title").textContent = `Assumptions (${report.assumptions.length})`;
   }
 
   function renderEvidence(run) {
@@ -240,8 +241,8 @@
     $("evidence-title").textContent = `${run.attempts.length} ${run.attempts.length === 1 ? "query" : "queries"} ran${failed ? `, ${failed} failed or ${failed === 1 ? "was" : "were"} rejected` : ""}. Figures above link to them.`;
     $("attempts").innerHTML = Array.from({ length: run.max_attempts }, (_, i) => `<span class="pip ${run.attempts[i] ? run.attempts[i].status : ""}"></span>`).join("")
       + `<span style="margin-left:6px">${run.attempts.length} of ${run.max_attempts}</span>`;
-    $("evidence").innerHTML = run.attempts.map((a, i) => `
-      <details class="attempt" id="${esc(a.id)}" ${i === 0 ? "open" : ""}>
+    $("evidence").innerHTML = run.attempts.map((a) => `
+      <details class="attempt" id="${esc(a.id)}">
         <summary><span class="attempt-id">${esc(a.id)}</span><span>${esc(a.purpose)}</span><span class="mono muted ms">${a.ms} ms · ${a.row_count} rows${a.truncated ? " (cut)" : ""}</span><span class="pill ${a.status}">${a.status}</span></summary>
         <div class="attempt-body">
           <pre class="sql">${esc(a.sql)}</pre>
@@ -250,7 +251,7 @@
       </details>`).join("") || `<p class="muted">No queries ran.</p>`;
 
     const passed = run.checks.filter((c) => c.passed).length;
-    $("checks-title").textContent = `Report checks: ${passed} of ${run.checks.length} passed`;
+    $("checks-title").textContent = `Report checks (${passed} of ${run.checks.length} passed)`;
     $("checks").innerHTML = run.checks.map((c) => `<li><span class="pill ${c.passed ? "ok" : "rejected"}">${c.passed ? "pass" : "fail"}</span>${esc(c.check)}${c.detail ? ` <span class="muted">(${esc(c.detail)})</span>` : ""}</li>`).join("");
     $("definitions").innerHTML = run.definitions.map((x) => `<li>${esc(x)}</li>`).join("");
     $("data-checks").innerHTML = run.data_checks.map((c) => `<li>${c.passed ? "Pass" : "FAIL"}: ${esc(c.check)}</li>`).join("");
@@ -311,7 +312,7 @@
     e.preventDefault();
     const el = document.querySelector(a.getAttribute("href"));
     if (!el) return;
-    if (el.tagName === "DETAILS") el.open = true;
+    for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
     el.scrollIntoView({ block: "start" });
   });
 

@@ -85,11 +85,13 @@
           </div>
         </section>
 
-        <section class="card" id="exact-card">
-          <h2 class="section-title" id="exact-title">Exact figures</h2>
-          <div class="table-wrap" id="segments"></div>
-          <p class="footnote" id="segment-note"></p>
-        </section>
+        <details class="fold" id="exact-card">
+          <summary><span id="exact-title">Exact figures</span><span class="fold-hint">Show table</span></summary>
+          <div class="fold-body">
+            <div class="table-wrap" id="segments"></div>
+            <p class="footnote" id="segment-note"></p>
+          </div>
+        </details>
 
         <section class="card" id="facts-card">
           <h2 class="section-title" id="facts-title"></h2>
@@ -101,30 +103,12 @@
             <div>
               <div class="eyebrow">What it can't tell us</div>
               <ul class="facts gaps" id="gaps"></ul>
-              <div class="eyebrow assumptions-label">Assumptions</div>
-              <ul class="facts gaps" id="assumptions"></ul>
+              <details class="inline-fold">
+                <summary id="assumptions-title">Assumptions</summary>
+                <ul class="facts gaps" id="assumptions"></ul>
+              </details>
             </div>
           </div>
-        </section>
-
-        <section class="card" id="evidence-section">
-          <div class="evidence-head">
-            <h2 class="section-title" id="evidence-title"></h2>
-            <div class="attempts" id="attempts"></div>
-          </div>
-          <div class="run-line"><span class="mono muted" id="answer-meta"></span><button class="pill-btn" type="button" id="replay-btn">Replay without an API key</button></div>
-          <div id="evidence"></div>
-          <details class="defs">
-            <summary class="mono" id="checks-title"></summary>
-            <ul class="checks" id="checks"></ul>
-          </details>
-        </section>
-
-        <section class="card" id="definitions-section">
-          <h2 class="section-title">Definitions given to the model</h2>
-          <ul class="plain" id="definitions"></ul>
-          <div class="eyebrow assumptions-label">Data checks before the run</div>
-          <ul class="plain" id="data-checks"></ul>
         </section>
 
         <section class="card followup" id="followup-card">
@@ -133,7 +117,27 @@
             <input class="ask-input" id="followup" type="text" placeholder="Which orders did the September refunds come from?" aria-label="Follow-up question">
             <button class="btn btn-primary" type="submit">Follow up</button>
           </form>
-          <p class="mono muted hint">A follow-up keeps this run's report and query results as context. Replay needs no API key: it reuses the saved model responses and reruns the SQL.</p>
+          <p class="mono muted hint">A follow-up keeps this run's report and query results as context.</p>
+        </section>
+
+        <section class="card" id="evidence-section">
+          <div class="eyebrow">How we got this</div>
+          <div class="evidence-head">
+            <h2 class="section-title" id="evidence-title"></h2>
+            <div class="attempts" id="attempts"></div>
+          </div>
+          <div id="evidence"></div>
+          <details class="inline-fold">
+            <summary id="checks-title"></summary>
+            <ul class="checks" id="checks"></ul>
+          </details>
+          <details class="inline-fold" id="definitions-section">
+            <summary>How the figures are defined</summary>
+            <ul class="plain" id="definitions"></ul>
+            <div class="eyebrow assumptions-label">Data checks before the run</div>
+            <ul class="plain" id="data-checks"></ul>
+          </details>
+          <div class="run-line"><span class="mono muted" id="answer-meta"></span><button class="pill-btn" type="button" id="replay-btn">Replay without an API key</button></div>
         </section>
       </div>
     </main>
