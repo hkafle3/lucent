@@ -4,7 +4,7 @@ The full reference, for a reviewer or an LLM reading the repo. The short version
 
 A local app for Provectus Alternative D (Business Data Investigator). You ask why net sales changed, a Claude model answers by running up to six read-only SQL queries, and the page shows the answer next to every query and result behind it. All data is fictional.
 
-> **Status:** every saved run in `runs/` is **SIMULATED**: the model responses were written by hand to show the flow. No real model run has been saved yet. The code path for live calls is in place, and it is the next step (see [Limitations](#limitations)).
+> **Saved runs:** the main question (`20261222-171921-16eb9b`) and the segment follow-up (`20261222-171952-3e12a9`) are LIVE runs from the real model. `20261222-172021-001757` replays the main run with no credentials and reproduces it exactly. Runs marked SIMULATED use hand-written responses: the write-attempt demo for RC4, and an early demo of the main question.
 
 ## Run it
 
@@ -31,9 +31,9 @@ These need no credentials:
 
 On the page, **Replay without an API key** does the same as `replay`. The **Monthly report** page uses no model at all.
 
-### With an API key
+### With credentials
 
-Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`, or sign in with `ant auth login`. Then ask in the page, or:
+Sign in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), or copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. Then ask in the page, or:
 
 ```bash
 .venv/bin/python -m app.cli ask "Why did net sales drop from August to September 2026?"
@@ -105,7 +105,8 @@ The rules in `data/starter/domain.md` are followed as written: gross by `order_d
 
 ## Limitations
 
-- **No real model run is saved yet.** RC1, RC3 and RC5 currently pass on the hand-written SIMULATED run, which proves the app's checks, not the model's behavior. Saving live runs for the main question and the segment follow-up is the next step.
+- RC4 uses a scripted run, because a well-behaved model does not try to change data. It tests the tool's guards, not the model.
+- Only one live run per question is saved. A second run may word the answer differently. The checks test the figures, not the wording.
 - The check for stated refund reasons is a keyword list. It catches the obvious cases and will miss rewordings.
 - Figure checks confirm that each number appears in the cited query's rows. They do not confirm it came from the right column.
 - The six-query limit is per question. A follow-up gets its own six and sees the earlier queries and report.

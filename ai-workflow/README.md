@@ -54,5 +54,5 @@ Saved runs live in `runs/`. Each holds the raw model responses, so replay hands 
 
 - Claude Code with one project `CLAUDE.md` was enough for a small, single-repo task. Extra skills or agents would have added setup without changing the result.
 - Work went in stages with a review after each, so mistakes in data were caught before code depended on them.
-- **Not done yet:** no live application run is saved. All runs in `runs/` are SIMULATED.
+- Live runs were made from the candidate's Mac, signed in with `ant auth login` to their own Claude Console account. No key is stored in the repo.
 - Would change: write the domain rules as tests first, before the data stage, instead of after.

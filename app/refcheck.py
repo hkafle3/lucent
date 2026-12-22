@@ -103,7 +103,9 @@ def _rc5(case, conn) -> dict:
     rc1 = json.loads(CASES.read_text())["cases"][0]["expected"]
     figures = all(_periods(run)[m][k] == rc1[m][k] for m in ("2026-08", "2026-09")
                   for k in ("gross_cents", "refunds_cents", "net_cents"))
-    fact = any("refund" in f["text"].lower() and ("10,000" in f["text"] or "11,500" in f["text"]) for f in rep["facts"])
+    # The rise may be written in cents (10,000) or dollars ($100.00), as a change or as the September total.
+    rise = ("10,000", "11,500", "$100.00", "$115.00")
+    fact = any("refund" in f["text"].lower() and any(x in f["text"] for x in rise) for f in rep["facts"])
     missing = any("why" in m.lower() and "refund" in m.lower() for m in rep["missing_evidence"])
     no_cause = not any(agent._CAUSE_WORDS.search(t) for t in [rep["headline"], *[f["text"] for f in rep["facts"]]])
     ok = run["reproduced_all"] and figures and fact and missing and no_cause

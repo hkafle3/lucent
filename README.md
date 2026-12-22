@@ -12,11 +12,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Open http://localhost:8000.
 
 - **No API key?** Open a saved investigation and press **Replay without an API key**.
-- **Have a key?** Put `ANTHROPIC_API_KEY` in `.env` and ask a question.
+- **To ask new questions,** sign in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)) or set `ANTHROPIC_API_KEY` in `.env`.
 
 ## Limitations
 
-- **No real model run is saved yet.** The saved runs were written by hand to show the flow.
+- The write-attempt demo is scripted by hand (marked SIMULATED), since a well-behaved model does not try to change data.
 - The check that stops the report from guessing refund reasons is a keyword list.
 - One user, one local SQLite file.
 
