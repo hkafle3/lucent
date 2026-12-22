@@ -59,6 +59,7 @@ question ─▶ agent.py ──(prompt.py: rules, schema, tools)──▶ Claude
 | `app/sqltool.py` | The only way to the database. Read-only three ways: SQLite read-only mode, `PRAGMA query_only`, and an authorizer that allows only SELECT on `customers`, `orders`, `refunds`. 2 s time limit, 200 row limit. |
 | `app/prompt.py` | System prompt, metric definitions and tool schemas sent to the model. Every run stores the exact text it used. |
 | `app/agent.py` | The loop. Counts every query attempt, failures included, and stops at 6. Saves raw responses. `check_report` ties every reported figure to the rows of the query it cites, checks net = gross − refunds and that segments add up, and flags stated reasons for refunds. |
+| `app/datainfo.py` | The Data and rules page: the connected source, the company rules given to the model, each table with rows and dates, data checks, and what the data cannot answer. |
 | `app/report.py` | Monthly report from fixed SQL, with two switches that break a rule on purpose to show what moves. |
 | `app/refcheck.py` | The five reference cases, run against the app. |
 | `app/store.py`, `app/main.py`, `app/cli.py` | Saved runs and Markdown export, web API, command line. |
@@ -112,6 +113,12 @@ The rules in `data/starter/domain.md` are followed as written: gross by `order_d
 - The six-query limit is per question. A follow-up gets its own six and sees the earlier queries and report.
 - One local SQLite file, one user, no login. Not built for concurrent use.
 - The model is pinned to one ID. Another model may need prompt changes.
+
+## What a real version would add
+
+- **A real connection.** A read-only login to the company's database or warehouse, or a CSV upload, in place of the local file. The read-only guards in `app/sqltool.py` would stay.
+- **The company's own rules.** Each company defines net sales its own way. The rules in `app/prompt.py` would become a file the company writes and reviews, shown on the Data and rules page.
+- **More tables.** Products, prices, inventory, fulfillment and salespeople would answer questions analysts ask every week (product mix, pricing effects, backorders, rep performance). None are in this dataset.
 
 ## Time spent
 

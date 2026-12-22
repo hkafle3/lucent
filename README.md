@@ -18,7 +18,7 @@ Open http://localhost:8000.
 
 - The write-attempt demo is scripted by hand (marked SIMULATED), since a well-behaved model does not try to change data.
 - The check that stops the report from guessing refund reasons is a keyword list.
-- One user, one local SQLite file.
+- One user, one local SQLite file with three tables: customers, orders and refunds. Products, inventory, pricing, fulfillment and salespeople are not in the data, and Lucent says so instead of guessing.
 
 ## More
 
