@@ -41,7 +41,8 @@ def to_markdown(run: dict) -> str:
            f"- Run: `{run['id']}`" + (f" (follow-up to `{run['parent_id']}`)" if run.get("parent_id") else ""),
            f"- Mode: **{run['mode']}**, status: **{run['status']}** ({run.get('stop_reason')})",
            f"- Model: `{run['model_config']['model']}`, effort {run['model_config']['effort']}",
-           f"- Created: {run['created_at']}", "",
+           f"- Created: {run['created_at']}",
+           "- Exported from Lucent", "",
            "## Answer", "", r.get("headline", "_No report was submitted._"), ""]
     if r.get("periods"):
         out += ["## Figures (integer USD cents)", "",

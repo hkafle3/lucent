@@ -295,6 +295,7 @@ pre.sql {
   .attempt > summary .ms { display: none; }
   .attempt-body { padding-left: 0; }
 }
+.brand { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; padding: 0 8px 10px; }
 .rail-new {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px; margin-bottom: 8px;
   border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff;

@@ -1,6 +1,6 @@
-# Sales Investigator
+# Lucent
 
-Ask why net sales changed. A Claude model answers by running at most six read-only SQL queries, and every figure links to the query behind it. All data is fictional.
+A sales investigator. Ask why net sales changed. A Claude model answers by running at most six read-only SQL queries, and every figure links to the query behind it. All data is fictional.
 
 ## Run it
 

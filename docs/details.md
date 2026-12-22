@@ -1,8 +1,8 @@
-# Sales Investigator: details
+# Lucent: details
 
 The full reference, for a reviewer or an LLM reading the repo. The short version is the [README](../README.md).
 
-A local app for Provectus Alternative D (Business Data Investigator). You ask why net sales changed, a Claude model answers by running up to six read-only SQL queries, and the page shows the answer next to every query and result behind it. All data is fictional.
+Lucent is a local app for Provectus Alternative D (Business Data Investigator). You ask why net sales changed, a Claude model answers by running up to six read-only SQL queries, and the page shows the answer next to every query and result behind it. All data is fictional.
 
 > **Saved runs:** the main question (`20261222-171921-16eb9b`) and the segment follow-up (`20261222-171952-3e12a9`) are LIVE runs from the real model. `20261222-172021-001757` replays the main run with no credentials and reproduces it exactly. Runs marked SIMULATED use hand-written responses: the write-attempt demo for RC4, and an early demo of the main question.
 

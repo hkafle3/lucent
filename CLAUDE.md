@@ -1,7 +1,7 @@
 # Project instructions for Claude Code
 
 Take-home for Provectus (Junior AI Engineer, Alternative D: Business Data Investigator).
-All data is fictional.
+The app is called Lucent. All data is fictional.
 
 ## Source of truth
 - `data/starter/domain.md` defines the metrics. Never substitute general accounting knowledge.

@@ -1,4 +1,4 @@
-"""Web API and page. Run: uvicorn app.main:app --port 8000"""
+"""Lucent web API and page. Run: uvicorn app.main:app --port 8000"""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from app import agent, report, sqltool, store
 
 load_dotenv(store.ROOT / ".env")
-app = FastAPI(title="Sales Investigator")
+app = FastAPI(title="Lucent")
 
 
 class Ask(BaseModel):

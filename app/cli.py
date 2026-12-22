@@ -1,4 +1,4 @@
-"""Command line.
+"""Lucent command line.
 
   python -m app.cli ask "Why did net sales drop from August to September 2026?" [--parent RUN_ID]
   python -m app.cli replay RUN_ID      # no API key needed
@@ -29,7 +29,7 @@ def _summary(run: dict, path) -> None:
 
 def main() -> None:
     load_dotenv(store.ROOT / ".env")
-    p = argparse.ArgumentParser(prog="python -m app.cli")
+    p = argparse.ArgumentParser(prog="python -m app.cli", description="Lucent, the sales investigator.")
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("ask")
     a.add_argument("question")
