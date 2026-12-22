@@ -10,7 +10,7 @@ from fastapi.responses import PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app import agent, report, sqltool, store
+from app import agent, datainfo, report, sqltool, store
 
 load_dotenv(store.ROOT / ".env")
 app = FastAPI(title="Lucent")
@@ -76,6 +76,15 @@ def export_md(run_id: str):
 def export_json(run_id: str):
     return Response(json.dumps(_load(run_id), indent=2), media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="{run_id}.json"'})
+
+
+@app.get("/api/data")
+def data_info():
+    conn = sqltool.connect(store.DB)
+    try:
+        return datainfo.describe(conn)
+    finally:
+        conn.close()
 
 
 @app.get("/api/report")

@@ -14,8 +14,9 @@
 
   const EXAMPLES = [
     "Why did net sales drop from August to September 2026?",
-    "How did refunds change between July and October 2026?",
-    "Which customer segment drove the change in September net sales?",
+    "Which customers ordered in August but not in September?",
+    "Did the number of orders or the average order size change from August to September?",
+    "Who were the top customers by net sales in September 2026?",
   ];
   let current = null;
   let followMode = false; // true while the question box asks a follow-up to the open run
@@ -343,11 +344,27 @@
 
   // ---------- monthly report ----------
 
-  function showReport(on) {
-    $("report-view").hidden = !on;
-    $("run-head").hidden = on;
-    $("report-link").classList.toggle("active", on);
-    if (on) $("investigation").hidden = true;
+  // The page has three views: an investigation, the monthly report, and data and rules.
+  function showView(view) {
+    $("report-view").hidden = view !== "report";
+    $("data-view").hidden = view !== "data";
+    $("run-head").hidden = view !== "run";
+    $("report-link").classList.toggle("active", view === "report");
+    $("data-link").classList.toggle("active", view === "data");
+    if (view !== "run") $("investigation").hidden = true;
+  }
+
+  async function loadData() {
+    const d = await api("/api/data");
+    $("d-source").textContent = `${d.source.name} · ${d.source.kind}`;
+    $("d-source-note").textContent = d.source.note;
+    $("d-rules").innerHTML = d.rules.map((r) => `<li>${esc(r)}</li>`).join("");
+    const range = (t) => (t.first_date ? `${t.first_date} to ${t.last_date}` : "");
+    $("d-tables").innerHTML = `<table><thead><tr><th>Table</th><th class="wrap">What it holds</th><th class="wrap">Columns</th><th>Rows</th><th>Dates</th></tr></thead><tbody>`
+      + d.tables.map((t) => `<tr><td>${esc(t.name)}</td><td class="wrap">${esc(t.about)}</td><td class="wrap">${t.columns.map(esc).join(", ")}</td><td>${t.rows}</td><td>${range(t)}</td></tr>`).join("")
+      + "</tbody></table>";
+    $("d-checks").innerHTML = d.checks.map((c) => `<li><span class="pill ${c.passed ? "ok" : "rejected"}">${c.passed ? "pass" : "fail"}</span>${esc(c.check)}</li>`).join("");
+    $("d-missing").innerHTML = d.not_in_data.map((x) => `<li>${esc(x)}</li>`).join("");
   }
 
   async function loadReport() {
@@ -398,10 +415,12 @@
 
   async function route() {
     const id = (location.hash.match(/run=([\w-]+)/) || [])[1];
-    const onReport = location.hash.startsWith("#report");
-    showReport(onReport);
+    const view = location.hash.startsWith("#report") ? "report" : location.hash === "#data" ? "data" : "run";
+    showView(view);
     try {
-      if (onReport) { if (!runs.length) await refreshRail(); return await loadReport(); }
+      if (view !== "run" && !runs.length) await refreshRail();
+      if (view === "report") return await loadReport();
+      if (view === "data") return await loadData();
       if (id) return await open(id);
       await refreshRail();
       if (location.hash !== "#new" && runs.length) location.hash = `run=${runs[0].id}`;

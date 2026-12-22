@@ -16,6 +16,7 @@
       <div class="brand">Lucent</div>
       <button class="rail-new" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
       <a class="rail-link" id="report-link" href="#report"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13v-7"/></svg>Monthly report</a>
+      <a class="rail-link" id="data-link" href="#data"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Data and rules</a>
       <label class="jump">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
         <input id="jump" type="search" placeholder="Search" aria-label="Search saved investigations">
@@ -50,6 +51,33 @@
           <summary><span>SQL and raw result</span><span class="fold-hint">Show</span></summary>
           <div class="fold-body"><pre class="sql" id="r-sql"></pre><div class="table-wrap" id="r-raw"></div></div>
         </details>
+      </section>
+
+      <section id="data-view" hidden>
+        <header class="page-head">
+          <h1 class="title">Data and rules</h1>
+          <p class="muted lede">What Lucent reads, and the company rules every answer must follow.</p>
+        </header>
+        <div class="card source-card">
+          <div class="eyebrow">Connected source</div>
+          <p class="source-name" id="d-source"></p>
+          <p class="muted" id="d-source-note"></p>
+        </div>
+        <section class="card">
+          <h2 class="section-title">Company rules</h2>
+          <p class="muted lede">The model is given these rules with every question, and the app checks its answers against them.</p>
+          <ol class="rules" id="d-rules"></ol>
+        </section>
+        <section class="card">
+          <h2 class="section-title">Tables</h2>
+          <div class="table-wrap" id="d-tables"></div>
+          <ul class="checks" id="d-checks"></ul>
+        </section>
+        <section class="card">
+          <h2 class="section-title">Not in this data</h2>
+          <p class="muted lede">Questions about these need more tables. Lucent says so instead of guessing.</p>
+          <ul class="facts gaps" id="d-missing"></ul>
+        </section>
       </section>
 
       <header class="page-head" id="run-head">
