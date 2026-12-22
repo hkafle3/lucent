@@ -157,48 +157,65 @@
     $("kpis").innerHTML = money("Gross sales", "gross_cents", false) + money("Refunds", "refunds_cents", true) + money("Net sales", "net_cents", false);
   }
 
+  // Two bars, one per period. Each bar is gross sales, split into net (bottom) and refunds (top),
+  // so net and refunds are read as parts of the same total. The changes are written between them.
   function renderBridge(two) {
     $("bridge").parentElement.hidden = !two;
     if (!two) return;
     const [a, b] = two;
     const d = { gross: b.gross_cents - a.gross_cents, refunds: b.refunds_cents - a.refunds_cents, net: b.net_cents - a.net_cents };
     const refundsLead = Math.abs(d.refunds) >= Math.abs(d.gross);
-    $("bridge-label").textContent = `Net sales bridge (${short(a.label)} → ${short(b.label)})`;
-    $("bridge-src").innerHTML = src(b.source_query);
     $("bridge-title").textContent = `The change in ${refundsLead ? "refunds" : "gross sales"} drives most of the ${usd(Math.abs(d.net))} ${d.net < 0 ? "drop" : "rise"} in net sales`;
-    const steps = [
-      { label: `${short(a.label)} net`, from: 0, to: a.net_cents, kind: "total" },
-      { label: "Gross sales", from: a.net_cents, to: a.net_cents + d.gross, kind: d.gross >= 0 ? "up" : "down", lead: !refundsLead },
-      { label: "Refunds", from: a.net_cents + d.gross, to: a.net_cents + d.gross - d.refunds, kind: d.refunds > 0 ? "down" : "up", lead: refundsLead },
-      { label: `${short(b.label)} net`, from: 0, to: b.net_cents, kind: "total" },
-    ];
-    const W = 640, H = 270, top = 40, bottom = 34;
-    // Crop the axis so a small change is not lost next to large totals. Totals get a break mark.
-    const vals = steps.flatMap((s) => (s.kind === "total" ? [s.to] : [s.from, s.to]));
-    const hi = Math.max(...vals), lo0 = Math.min(...vals);
-    const lo = Math.max(0, Math.floor((lo0 - Math.max(hi - lo0, 1) * 0.8) / 100) * 100);
-    const max = hi + (hi - lo) * 0.06;
+
+    const W = 720, H = 330, top = 48, bottom = 44, bw = 112;
+    const xs = [150, W - 150 - bw];
+    // Crop the axis below the smaller net figure so the refund slices stay visible; break marks show the crop.
+    const hi = Math.max(a.gross_cents, b.gross_cents), lo0 = Math.min(a.net_cents, b.net_cents);
+    const lo = Math.max(0, Math.floor((lo0 - Math.max(hi - lo0, 1) * 0.8) / 1000) * 1000);
+    const max = hi + (hi - lo) * 0.04;
     const y = (v) => top + (H - top - bottom) * (1 - (Math.max(v, lo) - lo) / (max - lo));
-    const slot = W / steps.length, bw = 30;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bridge from ${esc(a.label)} net sales to ${esc(b.label)} net sales">
+    const base = y(lo);
+    const tone = (v, goodWhenUp) => (v === 0 ? "#5A6372" : (v > 0) === goodWhenUp ? "#178A5E" : "#C93A5A");
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Gross sales ${usd(a.gross_cents)} in ${a.label} and ${usd(b.gross_cents)} in ${b.label}. Refunds ${usd(a.refunds_cents)} and ${usd(b.refunds_cents)}. Net sales ${usd(a.net_cents)} and ${usd(b.net_cents)}, a change of ${signed(d.net)}.`)}">
       <defs>
-        <linearGradient id="g-total" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B7BF2"/><stop offset="1" stop-color="#B7A4F5"/></linearGradient>
-        <linearGradient id="g-up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FA774"/><stop offset="1" stop-color="#9EE0C4"/></linearGradient>
-        <linearGradient id="g-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DB4F78"/><stop offset="1" stop-color="#8D8CF2"/></linearGradient>
+        <linearGradient id="g-net" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B7BF2"/><stop offset="1" stop-color="#A99BF4"/></linearGradient>
+        <linearGradient id="g-ref" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0587F"/><stop offset="1" stop-color="#EE8FA9"/></linearGradient>
       </defs>
-      <line class="grid" x1="0" x2="${W}" y1="${y(a.net_cents)}" y2="${y(a.net_cents)}"/>
-      <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(16,20,28,.15)"/>`;
-    steps.forEach((s, i) => {
-      const cx = slot * i + slot / 2, x = cx - bw / 2;
-      const y1 = y(Math.max(s.from, s.to)), h = Math.max(y(Math.min(s.from, s.to)) - y1, 3);
-      const faded = s.kind !== "total" && !s.lead;
-      svg += `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" rx="6" fill="url(#g-${s.kind})" opacity="${faded ? 0.55 : 1}"/>`;
-      if (s.kind === "total" && lo > 0) svg += `<path d="M${x - 3} ${y(lo) - 12} l${bw / 2 + 3} -5 l${bw / 2 + 3} 5" stroke="#fff" stroke-width="3" fill="none"/>`;
-      if (s.lead) svg += `<circle cx="${cx}" cy="${y1}" r="3" fill="#fff" stroke="#8D8CF2" stroke-width="1.5"/>`;
-      svg += `<text class="val" x="${cx}" y="${y1 - 12}" text-anchor="middle">${s.kind === "total" ? usd(s.to) : signed(s.to - s.from)}</text>`;
-      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${esc(s.label)}</text>`;
+      <line x1="40" x2="${W - 40}" y1="${base}" y2="${base}" stroke="rgba(16,20,28,.18)"/>`;
+    two.forEach((p, i) => {
+      const x = xs[i], outer = i === 0 ? x - 14 : x + bw + 14, anchor = i === 0 ? "end" : "start";
+      const yg = y(p.gross_cents), yn = y(p.net_cents);
+      svg += `<clipPath id="bar-${i}"><rect x="${x}" y="${yg}" width="${bw}" height="${base - yg}" rx="10"/></clipPath>
+        <g clip-path="url(#bar-${i})">
+          <rect x="${x}" y="${yg}" width="${bw}" height="${yn - yg}" fill="url(#g-ref)"/>
+          <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="url(#g-net)"/>
+        </g>`;
+      if (lo > 0) svg += `<path d="M${x - 2} ${base - 16} l${bw / 2 + 2} -6 l${bw / 2 + 2} 6" stroke="#fff" stroke-width="4" fill="none"/>`;
+      svg += `<text class="cap" x="${x + bw / 2}" y="${yg - 26}" text-anchor="middle">Gross</text>
+        <text class="val" x="${x + bw / 2}" y="${yg - 9}" text-anchor="middle">${usd(p.gross_cents)}</text>
+        <text class="cap on" x="${x + 14}" y="${yn + 26}">Net</text>
+        <text class="val on" x="${x + 14}" y="${yn + 46}">${usd(p.net_cents)}</text>
+        <text class="cap" x="${outer}" y="${(yg + yn) / 2 - 2}" text-anchor="${anchor}">Refunds</text>
+        <text class="val ref" x="${outer}" y="${(yg + yn) / 2 + 16}" text-anchor="${anchor}">${usd(p.refunds_cents)}</text>
+        <text class="period" x="${x + bw / 2}" y="${H - 14}" text-anchor="middle">${esc(p.label)}</text>`;
     });
-    $("bridge").innerHTML = svg + `</svg><p class="footnote">Change in net = change in gross − change in refunds: ${signed(d.gross)} − ${usd(d.refunds)} = ${signed(d.net)}.${lo > 0 ? ` The axis starts at ${usd(lo)} so the changes stay visible.` : ""}</p>`;
+    // The change, written as a short sum in the free space between the bars: gross, minus refunds, equals net.
+    const [x1, x2] = [xs[0] + bw + 8, xs[1] - 8], mid = (x1 + x2) / 2;
+    const ga = y(a.gross_cents), gb = y(b.gross_cents), na = y(a.net_cents), nb = y(b.net_cents);
+    const verb = (v) => (v > 0 ? "rose" : v < 0 ? "fell" : "unchanged");
+    const row = (yy, name, v, goodWhenUp, lead) =>
+      `<text class="chg${lead ? " lead" : ""}" x="${mid - 82}" y="${yy}" fill="${tone(v, goodWhenUp)}">${name} ${verb(v)}</text>
+       <text class="chg${lead ? " lead" : ""}" x="${mid + 82}" y="${yy}" text-anchor="end" fill="${tone(v, goodWhenUp)}">${v ? usd(Math.abs(v)) : ""}</text>`;
+    const y0 = Math.min(Math.max(na, nb) + 34, base - 66);
+    svg += `<line class="link" x1="${x1}" y1="${ga}" x2="${x2}" y2="${gb}"/>
+      <line class="link" x1="${x1}" y1="${na}" x2="${x2}" y2="${nb}"/>`
+      + row(y0, "Gross", d.gross, true, !refundsLead)
+      + row(y0 + 24, "Refunds", d.refunds, false, refundsLead)
+      + `<line x1="${mid - 82}" x2="${mid + 82}" y1="${y0 + 37}" y2="${y0 + 37}" stroke="rgba(16,20,28,.25)"/>`
+      + row(y0 + 60, "Net", d.net, true, true);
+    if (lo > 0) svg += `<text class="cap" x="34" y="${base + 4}" text-anchor="end">${usd(lo).replace(".00", "")}</text>`;
+    $("bridge").innerHTML = svg + "</svg>";
   }
 
   function renderBreakdown(report, two) {
