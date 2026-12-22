@@ -7,20 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <div class="shell">
     <aside class="rail">
-      <div class="logo" aria-label="Sales Investigator">
-        <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
-          <rect x="3" y="15" width="4" height="9" rx="1.5" fill="currentColor" opacity=".35"/>
-          <rect x="10" y="9" width="4" height="15" rx="1.5" fill="currentColor" opacity=".6"/>
-          <rect x="17" y="13" width="4" height="11" rx="1.5" fill="currentColor"/>
-          <circle cx="20" cy="6.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
-          <line x1="22.8" y1="9.3" x2="25.5" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </div>
       <button class="rail-new" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
       <a class="rail-link" id="report-link" href="#report"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13v-7"/></svg>Monthly report</a>
       <label class="jump">
@@ -81,7 +73,7 @@
         <div class="command" id="command" hidden>
           <form class="ask-row" id="ask-form">
             <input class="ask-input" id="question" type="text" aria-label="Question" placeholder="Why did net sales drop from August to September 2026?">
-            <button class="btn btn-primary" type="submit">Ask</button>
+            <button class="btn btn-primary" type="submit" id="ask-submit">Ask</button>
           </form>
           <div class="chips" id="chips"></div>
           <p class="mono muted hint">Up to 6 read-only queries per question. Every figure links to the query behind it.</p>
@@ -97,15 +89,12 @@
             <h2 class="section-title" id="bridge-title"></h2>
             <div class="bridge" id="bridge"></div>
           </div>
-          <div class="panel" id="breakdown-section">
-            <h2 class="section-title" id="segment-title"></h2>
-            <div class="map" id="map"></div>
-          </div>
         </section>
 
-        <details class="fold" id="exact-card">
-          <summary><span id="exact-title">Exact figures</span><span class="fold-hint">Show table</span></summary>
+        <details class="fold" id="segment-fold">
+          <summary><span id="segment-title"></span><span class="fold-hint">Show</span></summary>
           <div class="fold-body">
+            <div class="map" id="map"></div>
             <div class="table-wrap" id="segments"></div>
             <p class="footnote" id="segment-note"></p>
           </div>
@@ -126,13 +115,6 @@
               </details>
             </div>
           </div>
-        </section>
-
-        <section class="card followup" id="followup-card">
-          <form class="ask-row" id="followup-form">
-            <input class="ask-input" id="followup" type="text" placeholder="Which orders did the September refunds come from?" aria-label="Follow-up question">
-            <button class="btn btn-primary" type="submit">Follow up</button>
-          </form>
         </section>
 
         <section class="card" id="evidence-section">

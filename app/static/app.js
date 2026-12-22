@@ -18,6 +18,7 @@
     "Which customer segment drove the change in September net sales?",
   ];
   let current = null;
+  let followMode = false; // true while the question box asks a follow-up to the open run
   let runs = [];
 
   async function api(path, options) {
@@ -33,10 +34,19 @@
     $("banner").textContent = text || "";
   }
 
-  function showCommand(open) {
+  // One question box serves both buttons: a new question, or a follow-up to the open run.
+  function showCommand(open, follow = false) {
+    followMode = open && follow;
     $("command").hidden = !open;
-    $("ask-btn").classList.toggle("on", open);
-    if (open) $("question").focus();
+    $("ask-btn").classList.toggle("on", open && !follow);
+    $("followup-btn").classList.toggle("on", followMode);
+    $("chips").hidden = followMode;
+    $("question").placeholder = followMode ? "Which orders did the September refunds come from?" : EXAMPLES[0];
+    $("ask-submit").textContent = followMode ? "Follow up" : "Ask";
+    if (open) {
+      $("question").value = followMode ? "" : (current ? current.question : "");
+      $("question").focus();
+    }
   }
 
   // ---------- sidebar ----------
@@ -132,7 +142,6 @@
 
     $("export-md").href = `/api/runs/${run.id}/export.md`;
     $("export-json").href = `/api/runs/${run.id}/export.json`;
-    $("followup").value = "";
   }
 
   function renderStrip(run, periods, two) {
@@ -198,15 +207,13 @@
     });
     // The change, written as a short sum in the free space between the bars: gross, minus refunds, equals net.
     const [x1, x2] = [xs[0] + bw + 8, xs[1] - 8], mid = narrow ? W / 2 : (x1 + x2) / 2;
-    const ga = y(a.gross_cents), gb = y(b.gross_cents), na = y(a.net_cents), nb = y(b.net_cents);
+    const na = y(a.net_cents), nb = y(b.net_cents);
     const verb = (v) => (v > 0 ? "rose" : v < 0 ? "fell" : "unchanged");
     const row = (yy, name, v, goodWhenUp, lead) =>
       `<text class="chg${lead ? " lead" : ""}" x="${mid - 82}" y="${yy}" fill="${tone(v, goodWhenUp)}">${name} ${verb(v)}</text>
        <text class="chg${lead ? " lead" : ""}" x="${mid + 82}" y="${yy}" text-anchor="end" fill="${tone(v, goodWhenUp)}">${v ? usd(Math.abs(v)) : ""}</text>`;
     const y0 = narrow ? base + 66 : Math.min(Math.max(na, nb) + 34, base - 66);
-    svg += `<line class="link" x1="${x1}" y1="${ga}" x2="${x2}" y2="${gb}"/>
-      <line class="link" x1="${x1}" y1="${na}" x2="${x2}" y2="${nb}"/>`
-      + row(y0, "Gross", d.gross, true, !refundsLead)
+    svg += row(y0, "Gross", d.gross, true, !refundsLead)
       + row(y0 + 24, "Refunds", d.refunds, false, refundsLead)
       + `<line x1="${mid - 82}" x2="${mid + 82}" y1="${y0 + 37}" y2="${y0 + 37}" stroke="rgba(16,20,28,.25)"/>`
       + row(y0 + 60, "Net", d.net, true, true);
@@ -217,9 +224,10 @@
   function renderBreakdown(report, two) {
     const bd = report && report.breakdown;
     const show = bd && bd.rows.length && two;
-    $("breakdown-section").hidden = !show;
-    $("exact-card").hidden = !show;
+    $("segment-fold").hidden = !show;
     if (!show) return;
+    // Folded by default; open when the question itself asks for this breakdown.
+    $("segment-fold").open = current.question.toLowerCase().includes(bd.dimension.toLowerCase());
     const [a, b] = two;
     const groups = [...new Set(bd.rows.map((r) => r.group))];
     const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
@@ -231,10 +239,8 @@
     const totalChange = b.net_cents - a.net_cents;
     const moved = rows.reduce((t, r) => t + Math.abs(r.dN), 0) || 1;
 
-    $("exact-title").textContent = `Exact figures by ${bd.dimension}, ${short(a.label)} to ${short(b.label)}`;
-    $("segment-title").innerHTML = esc(rows[0].dN < 0 && totalChange < 0
-      ? `${cap(rows[0].group)} accounts for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop`
-      : `Net sales change by ${bd.dimension}`) + src(bd.source_query);
+    $("segment-title").innerHTML = `By ${esc(bd.dimension)}` + (rows[0].dN < 0 && totalChange < 0
+      ? ` <span class="fold-sub">· ${esc(rows[0].group)} accounts for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop</span>` : "");
     $("map").innerHTML = rows.map((r) => `
       <div class="tile" style="flex:${Math.max(Math.abs(r.dN) / moved, 0.15)}">
         <div class="tile-head"><span class="tile-name">${esc(cap(r.group))}</span><span class="tile-share">${Math.round(Math.abs(r.dN) / moved * 100)}% of the ${totalChange < 0 ? "drop" : "change"}</span></div>
@@ -247,8 +253,7 @@
     $("segments").innerHTML = `<table><thead><tr><th>${esc(bd.dimension)}</th><th>Net ${esc(short(a.label))}</th><th>Net ${esc(short(b.label))}</th><th>Δ Gross</th><th>Δ Refunds</th><th>Δ Net</th></tr></thead>
       <tbody>${rows.map((r) => tr(r)).join("")}${tr({ group: "Total", netA: sum("netA"), netB: sum("netB"), dG: sum("dG"), dR: sum("dR"), dN: sum("dN") }, true)}</tbody></table>`;
     const ok = sum("netA") === a.net_cents && sum("netB") === b.net_cents;
-    $("segment-note").hidden = ok;
-    $("segment-note").textContent = ok ? "" : "These totals do not match the period figures above.";
+    $("segment-note").innerHTML = (ok ? "" : "These totals do not match the period figures above. ") + "Source " + src(bd.source_query);
   }
 
   function renderFacts(report) {
@@ -291,18 +296,10 @@
   $("ask-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = $("question").value.trim();
-    if (q) ask(q, null, e.submitter);
+    if (q) ask(q, followMode && current ? current.id : null, e.submitter);
   });
-  $("followup-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const q = $("followup").value.trim();
-    if (q && current) ask(q, current.id, e.submitter);
-  });
-  $("ask-btn").addEventListener("click", () => showCommand($("command").hidden));
-  $("followup-btn").addEventListener("click", () => {
-    $("followup-card").scrollIntoView({ block: "center" });
-    $("followup").focus({ preventScroll: true });
-  });
+  $("ask-btn").addEventListener("click", () => showCommand($("command").hidden || followMode));
+  $("followup-btn").addEventListener("click", () => showCommand($("command").hidden || !followMode, true));
   $("replay-btn").addEventListener("click", async (e) => {
     if (!current) return;
     e.currentTarget.disabled = true;
