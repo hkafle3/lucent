@@ -1,0 +1,128 @@
+{
+  "categories": {
+    "development_tools_and_models": {
+      "status": "used",
+      "files": [],
+      "notes": "Claude Code desktop app, local session then cloud session on the same repo. Version and model ID: TO CONFIRM by candidate. No parameters changed."
+    },
+    "plugins_and_extensions": {
+      "status": "not-used",
+      "files": [],
+      "notes": "No editor plugins or extensions written or configured for this project."
+    },
+    "application_models_and_parameters": {
+      "status": "used",
+      "files": [
+        "app/agent.py",
+        "app/prompt.py",
+        "ai-workflow/.env.example"
+      ],
+      "notes": "claude-opus-5-6, effort medium, max_tokens 16000, temperature default, fallbacks on. Recorded in every saved run."
+    },
+    "skills": {
+      "status": "used",
+      "files": [
+        "docs/prompts/02-ui-redesign.md"
+      ],
+      "notes": "prompt-master skill, used once to write the UI redesign prompt. No project skills created."
+    },
+    "agent_instructions_and_subagents": {
+      "status": "used",
+      "files": [
+        "CLAUDE.md"
+      ],
+      "notes": "One project CLAUDE.md. No subagent definitions."
+    },
+    "hooks_and_scripts": {
+      "status": "not-used",
+      "files": [],
+      "notes": "No hooks. Data scripts (data/build_dataset.py, data/compute_expected.py) are part of the deliverable, not agent hooks."
+    },
+    "prompts_and_rules": {
+      "status": "used",
+      "files": [
+        "CLAUDE.md",
+        "docs/prompts/02-ui-redesign.md",
+        "docs/design-notes.md",
+        "app/prompt.py"
+      ],
+      "notes": ""
+    },
+    "tool_and_mcp_settings": {
+      "status": "used",
+      "files": [
+        ".claude/launch.json"
+      ],
+      "notes": "Preview server config only. Account connectors (Gmail, Google Drive, Docs, Sheets, Slides) available but not used."
+    },
+    "permissions_and_environment_names": {
+      "status": "used",
+      "files": [
+        ".env.example",
+        "ai-workflow/.env.example"
+      ],
+      "notes": "Variable names only. User-level permission settings: TO CONFIRM."
+    }
+  },
+  "configuration_records": [
+    {
+      "name": "Project instructions",
+      "category": "agent_instructions_and_subagents",
+      "purpose": "Domain rules, data rules, app limits, working style",
+      "original_path_or_scope": "CLAUDE.md",
+      "saved_path": "CLAUDE.md",
+      "version_or_commit": "e6de88a",
+      "used_during": "whole exercise",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Preview server",
+      "category": "tool_and_mcp_settings",
+      "purpose": "Serve the static page to Claude Code's preview pane",
+      "original_path_or_scope": ".claude/launch.json",
+      "saved_path": ".claude/launch.json",
+      "version_or_commit": "e966191",
+      "used_during": "UI skeleton and restyle",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "UI redesign prompt",
+      "category": "prompts_and_rules",
+      "purpose": "Restyle the page after a reference dashboard",
+      "original_path_or_scope": "docs/prompts/02-ui-redesign.md",
+      "saved_path": "docs/prompts/02-ui-redesign.md",
+      "version_or_commit": "8bb99ef",
+      "used_during": "UI restyle",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Application system prompt and tools",
+      "category": "application_models_and_parameters",
+      "purpose": "What the in-app model is told and which tools it can call",
+      "original_path_or_scope": "app/prompt.py",
+      "saved_path": "app/prompt.py",
+      "version_or_commit": "93d90bc",
+      "used_during": "every investigation run",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Application model settings",
+      "category": "application_models_and_parameters",
+      "purpose": "Model ID, effort, token limit, fallbacks",
+      "original_path_or_scope": "app/agent.py MODEL_CONFIG",
+      "saved_path": "app/agent.py",
+      "version_or_commit": "93d90bc",
+      "used_during": "every investigation run",
+      "status": "used",
+      "redactions": [
+        "ANTHROPIC_API_KEY value (local .env, never committed)"
+      ]
+    }
+  ],
+  "replay_command": ".venv/bin/python -m app.cli replay <run_id>",
+  "workflow_example_path": "ai-workflow/README.md#one-workflow-example"
+}
