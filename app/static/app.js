@@ -415,6 +415,8 @@
     $("r-last").value = r.last;
     $("r-refunds-by").value = r.refunds_by;
     $("r-gross").value = r.gross;
+    if (!r.follows_rules) $("rule-test").open = true;
+    $("r-coverage").textContent = `The data has orders from ${r.coverage.first} to ${r.coverage.last}, so the first and last months may be partial.`;
 
     const key = (x) => x.month + "|" + x.segment;
     const rule = Object.fromEntries(r.rule_rows.map((x) => [key(x), x]));
@@ -424,22 +426,33 @@
     const sumOf = (rows) => Object.fromEntries(fields.map((f) => [f, rows.reduce((t, x) => t + x[f], 0)]));
     const cell = (x, base) => fields.map((f) => x[f] === base[f] ? `<td>${usd(x[f])}</td>`
       : `<td class="changed">${usd(x[f])}<span class="was">rule ${usd(base[f])}</span></td>`).join("");
-    let body = "";
+    const monthName = (m) => new Date(m + "-01T00:00:00Z").toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+    // Change in net sales against the same row one month earlier.
+    const change = (now, before) => before === null ? `<td class="muted">–</td>`
+      : `<td class="${now - before < 0 ? "down" : ""}">${signed(now - before)}</td>`;
+    let body = "", prev = null;
     for (const m of months) {
       const segs = [...new Set([...r.rows, ...r.rule_rows].filter((x) => x.month === m).map((x) => x.segment))].sort();
-      const pick = (rows, s) => rows.find((x) => x.month === m && x.segment === s) || zero;
-      body += segs.map((s) => `<tr><td>${m} · ${esc(cap(s))}</td>${cell(pick(r.rows, s), pick(r.rule_rows, s))}</tr>`).join("");
-      body += `<tr class="month-total"><td>${m} · Total</td>${cell(sumOf(r.rows.filter((x) => x.month === m)), sumOf(r.rule_rows.filter((x) => x.month === m)))}</tr>`;
+      const pick = (rows, s, mm) => rows.find((x) => x.month === mm && x.segment === s) || zero;
+      const total = (mm) => sumOf(r.rows.filter((x) => x.month === mm));
+      body += segs.map((s) => `<tr><td>${monthName(m)} · ${esc(cap(s))}</td>${cell(pick(r.rows, s, m), pick(r.rule_rows, s, m))}${change(pick(r.rows, s, m).net_cents, prev && pick(r.rows, s, prev).net_cents)}</tr>`).join("");
+      body += `<tr class="month-total"><td>${monthName(m)} · Total</td>${cell(total(m), sumOf(r.rule_rows.filter((x) => x.month === m)))}${change(total(m).net_cents, prev && total(prev).net_cents)}</tr>`;
+      prev = m;
     }
-    $("r-table").innerHTML = `<table><thead><tr><th>Month · segment</th><th>Gross</th><th>Refunds</th><th>Net</th></tr></thead><tbody>${body}</tbody></table>`;
+    $("r-table").innerHTML = `<table><thead><tr><th>Month · segment</th><th>Gross</th><th>Refunds</th><th>Net</th><th>Net vs prior month</th></tr></thead><tbody>${body}</tbody></table>`;
     $("r-note").hidden = r.follows_rules;
-    $("r-note").textContent = r.follows_rules ? "" : "This view breaks a rule in data/starter/domain.md. Changed figures show the rule figure underneath.";
+    $("r-note").textContent = r.follows_rules ? "" : "These figures break a company rule on purpose. Red figures show what the company rule gives underneath.";
     $("r-sql").textContent = `-- start = ${r.params.start}, end (excluded) = ${r.params.end}\n${r.sql}`;
     $("r-raw").innerHTML = `<table><thead><tr>${["month", "segment", ...fields].map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`
       + r.rows.map((x) => `<tr><td>${x.month}</td><td>${esc(x.segment)}</td>${fields.map((f) => `<td>${x[f].toLocaleString("en-US")}</td>`).join("")}</tr>`).join("") + "</tbody></table>";
   }
 
-  $("report-form").addEventListener("change", () => {
+  $("report-form").addEventListener("change", (e) => {
+    // Keep From on or before To: moving one past the other moves both.
+    if ($("r-first").value > $("r-last").value) {
+      if (e.target.id === "r-first") $("r-last").value = $("r-first").value;
+      else $("r-first").value = $("r-last").value;
+    }
     const p = new URLSearchParams({ first: $("r-first").value, last: $("r-last").value, refunds_by: $("r-refunds-by").value, gross: $("r-gross").value });
     location.hash = "report?" + p;
   });
@@ -475,6 +488,11 @@
     if (current && current.report && narrow !== wasNarrow) renderBridge(current.report.periods.length >= 2 ? [current.report.periods[0], current.report.periods.at(-1)] : null);
     wasNarrow = narrow;
   });
+  // Mark tables that scroll sideways, after anything renders or the window resizes.
+  const markScrollers = () => document.querySelectorAll(".table-wrap").forEach((w) => w.classList.toggle("more", w.scrollWidth > w.clientWidth + 1));
+  new MutationObserver(() => requestAnimationFrame(markScrollers)).observe($("top"), { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] });
+  window.addEventListener("resize", markScrollers);
+
   // On a phone the saved list starts folded, so the answer is the first thing on screen.
   if (matchMedia("(max-width: 900px)").matches) $("saved").open = false;
   route();

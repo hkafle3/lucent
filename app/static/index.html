@@ -31,22 +31,29 @@
       <section id="report-view" hidden>
         <header class="page-head">
           <h1 class="title">Monthly report</h1>
-          <p class="muted lede">Fixed, reviewed SQL. No model involved. Change an assumption to see which figures move.</p>
+          <p class="muted lede">Gross sales, refunds and net sales by month and customer segment. Fixed, reviewed SQL, no model involved.</p>
         </header>
         <form class="report-controls" id="report-form">
           <label>From<select id="r-first"></select></label>
           <label>To<select id="r-last"></select></label>
-          <label>Refunds count in
-            <select id="r-refunds-by">
-              <option value="refund_date">the refund month (rule)</option>
-              <option value="order_date">the original order month</option>
-            </select></label>
-          <label>Gross sales
-            <select id="r-gross">
-              <option value="separate">summed before adding refunds (rule)</option>
-              <option value="joined">summed after joining refunds (faulty)</option>
-            </select></label>
+          <details class="inline-fold rule-test" id="rule-test">
+            <summary>Test a different rule</summary>
+            <p class="muted">See which figures would move if a company rule were read differently. Changed figures turn red, with the rule figure underneath.</p>
+            <div class="report-controls">
+              <label>Refunds count in
+                <select id="r-refunds-by">
+                  <option value="refund_date">the month issued (company rule)</option>
+                  <option value="order_date">the month of the original order</option>
+                </select></label>
+              <label>Gross sales
+                <select id="r-gross">
+                  <option value="separate">orders summed on their own (company rule)</option>
+                  <option value="joined">orders joined to refunds first (common mistake)</option>
+                </select></label>
+            </div>
+          </details>
         </form>
+        <p class="muted coverage" id="r-coverage"></p>
         <p class="stop-note" id="r-note" hidden></p>
         <div class="card"><div class="table-wrap" id="r-table"></div></div>
         <details class="fold">

@@ -66,6 +66,7 @@ def monthly(conn, first: str, last: str, refunds_by: str = "refund_date", gross:
     for res in (chosen, rule):
         if res["status"] != "ok":
             raise RuntimeError(res["error"])
-    return {"first": first, "last": last, **params, "refunds_by": refunds_by, "gross": gross,
+    lo, hi = sqltool.run_query(conn, "SELECT MIN(order_date), MAX(order_date) FROM orders")["rows"][0]
+    return {"first": first, "last": last, **params, "coverage": {"first": lo, "last": hi}, "refunds_by": refunds_by, "gross": gross,
             "follows_rules": {"refunds_by": refunds_by, "gross": gross} == RULE,
             "sql": chosen["sql"], "params": params, "rows": _rows(chosen), "rule_rows": _rows(rule)}
