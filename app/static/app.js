@@ -114,15 +114,10 @@
       REPLAY: "Saved model responses, queries rerun on the data",
       SIMULATED: "Demo run with hand-written model responses",
     }[run.mode] || "";
-    // A complete run needs no status badge: the trust line below the title covers it.
+    // The status badge only shows when something needs attention.
     $("status-badge").hidden = run.status === "complete";
     $("status-badge").textContent = { complete_with_warnings: "Check warnings", incomplete: "Incomplete", failed: "Failed" }[run.status] || run.status;
     $("status-badge").className = "badge status-" + run.status;
-    const passed = run.checks.filter((c) => c.passed).length;
-    $("trust").hidden = !report;
-    $("trust").innerHTML = passed === run.checks.length
-      ? `<span class="trust-mark ok" aria-hidden="true">✓</span>All ${run.checks.length} checks passed. Every figure on this page matches a query run on the sales data. <a href="#evidence-section" class="trust-link">See how we got this</a>`
-      : `<span class="trust-mark warn" aria-hidden="true">!</span>${run.checks.length - passed} of ${run.checks.length} checks failed, so some figures may not match the queries. <a href="#evidence-section" class="trust-link">Review the checks</a>`;
     $("answer-meta").textContent = `${run.model_config.model} · effort ${run.model_config.effort} · ${run.created_at.replace("T", " ").slice(0, 16)} UTC`
       + (run.parent_id ? " · follow-up" : "") + (run.replay_of ? ` · replay of ${run.replay_of}` : "");
     const stopped = run.status === "incomplete" || run.status === "failed";
@@ -340,7 +335,7 @@
   });
   // In-page links scroll without touching the hash, which holds the open run.
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("a.src, a.trust-link");
+    const a = e.target.closest("a.src");
     if (!a) return;
     e.preventDefault();
     const el = document.querySelector(a.getAttribute("href"));

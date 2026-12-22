@@ -108,12 +108,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .badge.status-complete_with_warnings { color: var(--warn); }
 .badge.status-incomplete, .badge.status-failed { color: var(--down); }
 .stop-note { margin: 0; color: var(--down); }
-.trust { margin: 0; font-size: 15px; color: var(--muted); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.trust-mark { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; flex: none; transform: translateY(2px); }
-.trust-mark.ok { background: var(--ok); }
-.trust-mark.warn { background: var(--warn); }
-.trust-link { color: var(--accent); text-decoration: none; }
-.trust-link:hover { text-decoration: underline; }
 .mode-note { font-size: 13px; }
 
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
