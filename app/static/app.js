@@ -201,8 +201,6 @@
 
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Gross sales ${usd(a.gross_cents)} in ${a.label} and ${usd(b.gross_cents)} in ${b.label}. Refunds ${usd(a.refunds_cents)} and ${usd(b.refunds_cents)}. Net sales ${usd(a.net_cents)} and ${usd(b.net_cents)}, a change of ${signed(d.net)}.`)}">
       <defs>
-        <linearGradient id="g-net" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B7BF2"/><stop offset="1" stop-color="#A99BF4"/></linearGradient>
-        <linearGradient id="g-ref" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0587F"/><stop offset="1" stop-color="#EE8FA9"/></linearGradient>
       </defs>
       <line x1="40" x2="${W - 40}" y1="${base}" y2="${base}" stroke="rgba(16,20,28,.18)"/>`;
     two.forEach((p, i) => {
@@ -210,8 +208,8 @@
       const yg = y(p.gross_cents), yn = y(p.net_cents);
       svg += `<clipPath id="bar-${i}"><rect x="${x}" y="${yg}" width="${bw}" height="${base - yg}" rx="10"/></clipPath>
         <g clip-path="url(#bar-${i})">
-          <rect x="${x}" y="${yg}" width="${bw}" height="${yn - yg}" fill="url(#g-ref)"/>
-          <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="url(#g-net)"/>
+          <rect x="${x}" y="${yg}" width="${bw}" height="${yn - yg}" fill="#FEB7C8"/>
+          <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="#9BC7FD"/>
         </g>`;
       if (lo > 0) svg += `<path d="M${x - 2} ${base - 16} l${bw / 2 + 2} -6 l${bw / 2 + 2} 6" stroke="#fff" stroke-width="4" fill="none"/>`;
       svg += `<text class="cap" x="${x + bw / 2}" y="${yg - 26}" text-anchor="middle">Gross</text>
