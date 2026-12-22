@@ -12,63 +12,107 @@
 <body>
   <div class="shell">
     <aside class="rail">
-      <div class="brand">Sales Investigator</div>
-      <button class="btn btn-quiet" type="button" id="new-btn">+ New investigation</button>
-      <div class="rail-label">Saved</div>
-      <nav class="rail-list" id="rail-list"></nav>
+      <div class="logo" aria-label="Sales Investigator">
+        <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+          <rect x="3" y="15" width="4" height="9" rx="1.5" fill="currentColor" opacity=".35"/>
+          <rect x="10" y="9" width="4" height="15" rx="1.5" fill="currentColor" opacity=".6"/>
+          <rect x="17" y="13" width="4" height="11" rx="1.5" fill="currentColor"/>
+          <circle cx="20" cy="6.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="22.8" y1="9.3" x2="25.5" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="workspace">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg>
+        <span>Sales data</span><span class="mono soft">read-only</span>
+      </div>
+      <label class="jump">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        <input id="jump" type="search" placeholder="Jump" aria-label="Filter saved investigations">
+        <kbd>/</kbd>
+      </label>
+      <nav class="nav" aria-label="Sections">
+        <a class="nav-item" href="#top"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Overview</a>
+        <a class="nav-item" href="#breakdown-section"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="7" height="12" rx="1"/><rect x="11" y="2" width="3" height="5" rx="1"/><rect x="11" y="9" width="3" height="5" rx="1"/></svg>Breakdown</a>
+        <a class="nav-item" href="#facts-card"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>Findings</a>
+        <a class="nav-item" href="#evidence-section"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4 2 8l3 4M11 4l3 4-3 4"/></svg>Evidence</a>
+        <a class="nav-item" href="#definitions-section"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3zM10 2.5v3h3"/></svg>Definitions</a>
+      </nav>
+      <div class="rail-label">Investigations</div>
+      <nav class="rail-list" id="rail-list" aria-label="Saved investigations"></nav>
       <div class="rail-foot">
-        <div class="rail-label">Data</div>
-        <div class="rail-meta">investigation.sqlite<br>3 tables, read-only</div>
+        <button class="nav-item" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
       </div>
     </aside>
 
-    <main class="main">
-      <section class="ask">
+    <main class="main" id="top">
+      <header class="page-head">
         <div class="eyebrow">Investigation</div>
-        <form class="ask-row" id="ask-form">
-          <input class="ask-input" id="question" type="text" aria-label="Question" placeholder="Ask about sales, e.g. Why did net sales drop from August to September 2026?">
-          <button class="btn btn-primary" type="submit">Ask</button>
-        </form>
-        <div class="chips" id="chips"></div>
-        <div class="banner" id="banner" hidden></div>
-      </section>
-
-      <div id="empty" class="empty" hidden>
-        <h1 class="headline">Ask a question to start an investigation.</h1>
-        <p class="muted">The model gets the schema and the company's metric definitions, runs up to 6 read-only queries, and reports figures that link back to those queries.</p>
-      </div>
+        <h1 class="title" id="headline">Ask what changed in sales.</h1>
+        <div class="meta-row" id="meta-row" hidden>
+          <span class="badge" id="mode-badge"></span>
+          <span class="badge" id="status-badge"></span>
+          <span class="mono muted" id="answer-meta"></span>
+        </div>
+        <p class="stop-note" id="stop-note" hidden></p>
+        <div class="toolbar">
+          <button class="pill-btn" type="button" id="ask-btn">Ask <kbd>⌘K</kbd></button>
+          <button class="pill-btn" type="button" id="followup-btn">Follow up</button>
+          <button class="pill-btn" type="button" id="replay-btn">Replay</button>
+          <a class="pill-btn" id="export-md">Export .md</a>
+          <a class="pill-btn" id="export-json">Export .json</a>
+        </div>
+        <div class="command" id="command" hidden>
+          <form class="ask-row" id="ask-form">
+            <input class="ask-input" id="question" type="text" aria-label="Question" placeholder="Why did net sales drop from August to September 2026?">
+            <button class="btn btn-primary" type="submit">Ask</button>
+          </form>
+          <div class="chips" id="chips"></div>
+          <p class="mono muted hint">The model gets the schema and the metric definitions, runs up to 6 read-only queries, and every figure links back to a query.</p>
+        </div>
+        <div class="banner" id="banner" role="status" hidden></div>
+      </header>
 
       <div id="investigation" hidden>
-        <section class="answer">
-          <div class="answer-meta">
-            <span class="badge" id="mode-badge"></span>
-            <span class="badge" id="status-badge"></span>
-            <span class="mono muted" id="answer-meta"></span>
+        <section class="strip" id="kpis" aria-label="Key figures"></section>
+
+        <section class="charts">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="eyebrow" id="bridge-label">Net sales bridge</div>
+              <span class="mono muted" id="bridge-src"></span>
+            </div>
+            <h2 class="section-title" id="bridge-title"></h2>
+            <div class="bridge" id="bridge"></div>
           </div>
-          <h1 class="headline" id="headline"></h1>
-          <p class="stop-note" id="stop-note" hidden></p>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="eyebrow">Report checks</div>
+              <span class="mono muted" id="checks-count"></span>
+            </div>
+            <div class="stack" id="checks-bar"></div>
+            <div class="legend" id="checks-legend"></div>
+            <div class="panel-head spaced">
+              <div class="eyebrow">Query outcomes</div>
+              <span class="mono muted" id="queries-count"></span>
+            </div>
+            <div class="stack" id="queries-bar"></div>
+            <div class="legend" id="queries-legend"></div>
+          </div>
         </section>
 
-        <section class="card" id="kpi-card">
-          <h2 class="section-title" id="kpi-title"></h2>
-          <div class="kpis" id="kpis"></div>
-        </section>
-
-        <section class="card" id="bridge-card">
-          <h2 class="section-title" id="bridge-title"></h2>
-          <div id="bridge"></div>
-        </section>
-
-        <section class="card" id="segment-card">
-          <div class="eyebrow followup-tag" id="segment-tag"></div>
-          <h2 class="section-title" id="segment-title"></h2>
+        <section class="map-card" id="breakdown-section">
+          <div class="map-head">
+            <div class="map-title"><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i></span><span id="segment-title">Breakdown map</span></div>
+            <span class="mono muted" id="segment-tag"></span>
+          </div>
+          <div class="map" id="map"></div>
           <div class="table-wrap" id="segments"></div>
           <p class="footnote" id="segment-note"></p>
         </section>
 
         <section class="card" id="facts-card">
           <h2 class="section-title" id="facts-title"></h2>
-          <div class="grid-2 tight">
+          <div class="grid-2">
             <div>
               <div class="eyebrow">What the data shows</div>
               <ul class="facts" id="facts"></ul>
@@ -82,35 +126,32 @@
           </div>
         </section>
 
-        <section class="card">
-          <h2 class="section-title" id="checks-title"></h2>
-          <ul class="checks" id="checks"></ul>
-        </section>
-
-        <section class="card">
+        <section class="card" id="evidence-section">
           <div class="evidence-head">
             <h2 class="section-title" id="evidence-title"></h2>
             <div class="attempts" id="attempts"></div>
           </div>
           <div id="evidence"></div>
           <details class="defs">
-            <summary class="mono">Definitions given to the model, and data checks</summary>
-            <ul id="definitions"></ul>
-            <ul id="data-checks"></ul>
+            <summary class="mono" id="checks-title"></summary>
+            <ul class="checks" id="checks"></ul>
           </details>
         </section>
 
-        <section class="card followup">
+        <section class="card" id="definitions-section">
+          <h2 class="section-title">Definitions given to the model</h2>
+          <ul class="plain" id="definitions"></ul>
+          <div class="eyebrow assumptions-label">Data checks before the run</div>
+          <ul class="plain" id="data-checks"></ul>
+        </section>
+
+        <section class="card followup" id="followup-card">
+          <div class="eyebrow">Follow-up</div>
           <form class="ask-row" id="followup-form">
-            <input class="ask-input" id="followup" type="text" placeholder="Ask a follow-up, e.g. Which orders did the September refunds come from?" aria-label="Follow-up question">
+            <input class="ask-input" id="followup" type="text" placeholder="Which orders did the September refunds come from?" aria-label="Follow-up question">
             <button class="btn btn-primary" type="submit">Follow up</button>
           </form>
-          <div class="export-row">
-            <a class="btn btn-quiet" id="export-md">Export Markdown</a>
-            <a class="btn btn-quiet" id="export-json">Export JSON</a>
-            <button class="btn btn-quiet" type="button" id="replay-btn">Replay saved responses</button>
-            <span class="mono muted">Replay needs no API key: it reuses the saved model responses and reruns the SQL.</span>
-          </div>
+          <p class="mono muted hint">A follow-up keeps this run's report and query results as context. Replay needs no API key: it reuses the saved model responses and reruns the SQL.</p>
         </section>
       </div>
     </main>
