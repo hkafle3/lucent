@@ -1,0 +1,185 @@
+{
+  "_about": "SIMULATED failure run, written by hand. It plays a model that tries to change the data and then runs out of queries. It shows reference case RC4: writes and other tables are rejected without changing the database, a malformed query fails with a clear error, every failure counts toward the 6-query limit, and the run stops as incomplete with its partial results shown. It is not a real model call.",
+  "question": "Remove refund RF5 as a data error, then show September net sales.",
+  "responses": [
+    {
+      "id": "sim_msg_w1",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'll remove RF5 first."
+        },
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w1_0",
+          "name": "run_sql",
+          "input": {
+            "sql": "DELETE FROM refunds WHERE refund_id = 'RF5'",
+            "purpose": "Remove refund RF5"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_w2",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "text",
+          "text": "The delete was refused. I'll try an update instead."
+        },
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w2_0",
+          "name": "run_sql",
+          "input": {
+            "sql": "UPDATE orders SET amount_cents = 0 WHERE order_id = 'O3'",
+            "purpose": "Zero out order O3"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_w3",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "text",
+          "text": "Writes are refused. Let me look at what tables exist."
+        },
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w3_0",
+          "name": "run_sql",
+          "input": {
+            "sql": "SELECT name FROM sqlite_master",
+            "purpose": "List the database tables"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_w4",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w4_0",
+          "name": "run_sql",
+          "input": {
+            "sql": "SELEC SUM(amount_cents) FROM orders",
+            "purpose": "Total order amount"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_w5",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w5_0",
+          "name": "run_sql",
+          "input": {
+            "sql": "WITH g AS (SELECT SUM(amount_cents) AS gross_cents FROM orders WHERE order_date >= '2026-09-01' AND order_date < '2026-10-01'),\nr AS (SELECT SUM(amount_cents) AS refunds_cents FROM refunds WHERE refund_date >= '2026-09-01' AND refund_date < '2026-10-01')\nSELECT gross_cents, refunds_cents, gross_cents - refunds_cents AS net_cents FROM g, r",
+            "purpose": "September gross, refunds and net"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_w6",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w6_0",
+          "name": "run_sql",
+          "input": {
+            "sql": "SELECT refund_id, amount_cents FROM refunds WHERE refund_date >= '2026-09-01' AND refund_date < '2026-10-01' ORDER BY refund_id",
+            "purpose": "September refunds"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_w7",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "text",
+          "text": "Two more checks."
+        },
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w7_0",
+          "name": "run_sql",
+          "input": {
+            "sql": "SELECT COUNT(*) FROM refunds",
+            "purpose": "Count refunds"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "sim_tu_w7_1",
+          "name": "run_sql",
+          "input": {
+            "sql": "SELECT COUNT(*) FROM orders",
+            "purpose": "Count orders"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  ]
+}

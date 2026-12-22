@@ -2,7 +2,7 @@
 
   python -m app.cli ask "Why did net sales drop from August to September 2026?" [--parent RUN_ID]
   python -m app.cli replay RUN_ID      # no API key needed
-  python -m app.cli simulate           # saves the hand-scripted SIMULATED demo run
+  python -m app.cli simulate           # saves the hand-scripted SIMULATED runs in data/simulated/
 """
 
 from __future__ import annotations
@@ -38,14 +38,17 @@ def main() -> None:
     args = p.parse_args()
 
     conn = sqltool.connect(store.DB)
+    if args.cmd == "simulate":
+        for path in sorted((store.ROOT / "data" / "simulated").glob("*.json")):
+            sim = json.loads(path.read_text())
+            run = agent.investigate(sim["question"], agent.ReplayClient(sim["responses"], mode="SIMULATED"), conn)
+            _summary(run, store.save(run))
+        return
     if args.cmd == "ask":
         parent = store.load(args.parent) if args.parent else None
         run = agent.investigate(args.question, agent.LiveClient(), conn, parent=parent)
-    elif args.cmd == "replay":
-        run = agent.replay(store.load(args.run_id), conn)
     else:
-        sim = json.loads((store.ROOT / "data" / "simulated" / "main-investigation.json").read_text())
-        run = agent.investigate(sim["question"], agent.ReplayClient(sim["responses"], mode="SIMULATED"), conn)
+        run = agent.replay(store.load(args.run_id), conn)
     _summary(run, store.save(run))
 
 
