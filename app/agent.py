@@ -103,14 +103,6 @@ def _format_result(qid: str, res: dict, last: bool) -> str:
     return text
 
 
-def _parent_context(parent: dict) -> str:
-    queries = [{"id": a["id"], "purpose": a["purpose"], "sql": a["sql"], "status": a["status"],
-                "columns": a["columns"], "rows": a["rows"][:20]} for a in parent["attempts"]]
-    return (f"{prompt.FOLLOW_UP_INTRO}\n\n<earlier_question>{parent['question']}</earlier_question>\n"
-            f"<earlier_report>{json.dumps(parent.get('report'))}</earlier_report>\n"
-            f"<earlier_queries>{json.dumps(queries)}</earlier_queries>\n\n")
-
-
 def investigate(question: str, client, conn, parent: dict | None = None) -> dict:
     run = {
         "id": dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6],
@@ -124,13 +116,19 @@ def investigate(question: str, client, conn, parent: dict | None = None) -> dict
         "definitions": prompt.DEFINITIONS,
         "data_checks": sqltool.validate_database(conn),
         "max_attempts": MAX_ATTEMPTS,
-        "user_message": (_parent_context(parent) if parent else "") + question,
+        "user_message": question,
         "responses": [],
         "attempts": [],
         "report": None,
         "status": "incomplete",
         "stop_reason": None,
     }
+    if parent:
+        queries = [{k: a[k] for k in ("id", "purpose", "sql", "status", "columns")} | {"rows": a["rows"][:20]}
+                   for a in parent["attempts"]]
+        run["user_message"] = (f"{prompt.FOLLOW_UP_INTRO}\n\n<earlier_question>{parent['question']}</earlier_question>\n"
+                               f"<earlier_report>{json.dumps(parent.get('report'))}</earlier_report>\n"
+                               f"<earlier_queries>{json.dumps(queries)}</earlier_queries>\n\n{question}")
     messages = [{"role": "user", "content": run["user_message"]}]
     limit_notices = 0
 

@@ -51,20 +51,14 @@ def run_query(conn: sqlite3.Connection, sql: str) -> dict:
         result["truncated"] = len(rows) > MAX_ROWS
         result["rows"] = [list(r) for r in rows[:MAX_ROWS]]
         result["row_count"] = len(result["rows"])
-    except sqlite3.DatabaseError as e:
+    except sqlite3.DatabaseError as e:  # includes syntax errors and "one statement at a time"
         message = str(e)
-        if any(m in message for m in ("not authorized", "prohibited", "readonly", "read-only")):
-            result["status"] = "rejected"
+        rejected = any(m in message for m in ("not authorized", "prohibited", "readonly", "read-only"))
+        if rejected:
             message += f". Only SELECT queries on {', '.join(sorted(ALLOWED_TABLES))} are allowed."
         elif "interrupted" in message:
             message = f"query exceeded the {TIME_LIMIT_SECONDS:g}s time limit"
-            result["status"] = "error"
-        else:
-            result["status"] = "error"
-        result["error"] = message
-    except sqlite3.Warning as e:  # e.g. more than one statement
-        result["status"] = "error"
-        result["error"] = str(e)
+        result["status"], result["error"] = ("rejected" if rejected else "error"), message
     finally:
         conn.set_progress_handler(None, 0)
     result["ms"] = round((time.perf_counter() - started) * 1000, 1)

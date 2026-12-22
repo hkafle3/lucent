@@ -30,8 +30,6 @@ def list_runs() -> list[dict]:
 
 
 def _table(columns, rows) -> str:
-    if not columns:
-        return "_no columns_\n"
     lines = ["| " + " | ".join(map(str, columns)) + " |", "|" + " --- |" * len(columns)]
     lines += ["| " + " | ".join(map(str, r)) + " |" for r in rows]
     return "\n".join(lines) + "\n"
