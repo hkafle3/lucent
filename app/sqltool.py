@@ -38,14 +38,14 @@ def connect(db_path: Path) -> sqlite3.Connection:
     return conn
 
 
-def run_query(conn: sqlite3.Connection, sql: str) -> dict:
+def run_query(conn: sqlite3.Connection, sql: str, params: dict | None = None) -> dict:
     """Run one SELECT. Always returns a dict; failures come back as status "error" or "rejected"."""
     started = time.perf_counter()
     deadline = started + TIME_LIMIT_SECONDS
     conn.set_progress_handler(lambda: 1 if time.perf_counter() > deadline else 0, 1000)
     result = {"sql": sql, "status": "ok", "columns": [], "rows": [], "row_count": 0, "truncated": False, "error": None}
     try:
-        cur = conn.execute(sql)
+        cur = conn.execute(sql, params or {})
         rows = cur.fetchmany(MAX_ROWS + 1)
         result["columns"] = [d[0] for d in cur.description or []]
         result["truncated"] = len(rows) > MAX_ROWS

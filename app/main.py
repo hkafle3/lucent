@@ -10,7 +10,7 @@ from fastapi.responses import PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app import agent, sqltool, store
+from app import agent, report, sqltool, store
 
 load_dotenv(store.ROOT / ".env")
 app = FastAPI(title="Sales Investigator")
@@ -76,6 +76,23 @@ def export_md(run_id: str):
 def export_json(run_id: str):
     return Response(json.dumps(_load(run_id), indent=2), media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="{run_id}.json"'})
+
+
+@app.get("/api/report")
+def monthly_report(first: str = "2026-08", last: str = "2026-09",
+                   refunds_by: str = "refund_date", gross: str = "separate"):
+    conn = sqltool.connect(store.DB)
+    try:
+        months = report.months_available(conn)
+        if first not in months or last not in months:
+            raise HTTPException(400, f"Months must be between {months[0]} and {months[-1]}.")
+        try:
+            out = report.monthly(conn, first, last, refunds_by, gross)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+    finally:
+        conn.close()
+    return out | {"months_available": months}
 
 
 app.mount("/", StaticFiles(directory=store.ROOT / "app" / "static", html=True), name="static")

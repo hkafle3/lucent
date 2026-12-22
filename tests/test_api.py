@@ -45,3 +45,10 @@ def test_missing_credentials_message_and_nothing_saved(client):
     r = client.post("/api/runs", json={"question": "Why did net sales drop?"})
     assert r.status_code == 502 and "credentials" in r.json()["detail"]
     assert len(client.get("/api/runs").json()) == before
+
+
+def test_monthly_report_endpoint(client):
+    r = client.get("/api/report", params={"first": "2026-08", "last": "2026-09", "refunds_by": "order_date"})
+    assert r.status_code == 200 and r.json()["months_available"][0] == "2026-07"
+    assert client.get("/api/report", params={"first": "2025-01"}).status_code == 400
+    assert client.get("/api/report", params={"gross": "made-up"}).status_code == 400
