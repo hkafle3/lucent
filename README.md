@@ -11,7 +11,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Open http://localhost:8000.
 
-- **No API key?** Open a saved investigation and press **Replay without an API key**.
+- **No API key?** Open a saved investigation and press **Re-check this answer**. It reruns the saved answer with no API key.
 - **To ask new questions,** sign in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)) or set `ANTHROPIC_API_KEY` in `.env`.
 
 ## Limitations

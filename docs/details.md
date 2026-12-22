@@ -29,7 +29,7 @@ These need no credentials:
 .venv/bin/python -m app.cli check             # checks the five reference cases, writes docs/check-results.md
 ```
 
-On the page, **Replay without an API key** does the same as `replay`. The **Monthly report** page uses no model at all.
+On the page, **Re-check this answer** does the same as `replay`. The **Monthly report** and **Data and rules** pages use no model at all. Export offers Markdown, a CSV of the figures in dollars, a summary to paste into email or Slack, and the full run as JSON.
 
 ### With credentials
 
