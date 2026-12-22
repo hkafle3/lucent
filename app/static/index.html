@@ -13,7 +13,7 @@
   <div class="shell">
     <aside class="rail">
       <div class="brand">Sales Investigator</div>
-      <button class="btn btn-quiet" type="button">+ New investigation</button>
+      <button class="btn btn-quiet" type="button" id="new-btn">+ New investigation</button>
       <div class="rail-label">Saved</div>
       <nav class="rail-list" id="rail-list"></nav>
       <div class="rail-foot">
@@ -25,80 +25,96 @@
     <main class="main">
       <section class="ask">
         <div class="eyebrow">Investigation</div>
-        <form class="ask-row" onsubmit="return false">
-          <input class="ask-input" id="question" type="text" aria-label="Question">
+        <form class="ask-row" id="ask-form">
+          <input class="ask-input" id="question" type="text" aria-label="Question" placeholder="Ask about sales, e.g. Why did net sales drop from August to September 2026?">
           <button class="btn btn-primary" type="submit">Ask</button>
         </form>
         <div class="chips" id="chips"></div>
+        <div class="banner" id="banner" hidden></div>
       </section>
 
-      <section class="answer">
-        <div class="answer-meta">
-          <span class="badge" id="status-badge"></span>
-          <span class="mono muted" id="answer-meta"></span>
-        </div>
-        <h1 class="headline" id="headline"></h1>
-      </section>
+      <div id="empty" class="empty" hidden>
+        <h1 class="headline">Ask a question to start an investigation.</h1>
+        <p class="muted">The model gets the schema and the company's metric definitions, runs up to 6 read-only queries, and reports figures that link back to those queries.</p>
+      </div>
 
-      <section class="card">
-        <h2 class="section-title" id="kpi-title"></h2>
-        <div class="kpis" id="kpis"></div>
-      </section>
-
-      <section class="card">
-        <h2 class="section-title" id="bridge-title"></h2>
-        <div id="bridge"></div>
-      </section>
-
-      <section class="card">
-        <div class="eyebrow followup-tag">Follow-up · Break that down by customer segment</div>
-        <h2 class="section-title" id="segment-title"></h2>
-        <div class="table-wrap" id="segments"></div>
-        <p class="footnote" id="segment-note"></p>
-      </section>
-
-      <section class="card">
-        <h2 class="section-title">Refunds explain the drop. The data can't say why refunds rose.</h2>
-        <div class="grid-2 tight">
-          <div>
-            <div class="eyebrow">What the data shows</div>
-            <ul class="facts" id="facts"></ul>
+      <div id="investigation" hidden>
+        <section class="answer">
+          <div class="answer-meta">
+            <span class="badge" id="mode-badge"></span>
+            <span class="badge" id="status-badge"></span>
+            <span class="mono muted" id="answer-meta"></span>
           </div>
-          <div>
-            <div class="eyebrow">What it can't tell us</div>
-            <ul class="facts gaps" id="gaps"></ul>
+          <h1 class="headline" id="headline"></h1>
+          <p class="stop-note" id="stop-note" hidden></p>
+        </section>
+
+        <section class="card" id="kpi-card">
+          <h2 class="section-title" id="kpi-title"></h2>
+          <div class="kpis" id="kpis"></div>
+        </section>
+
+        <section class="card" id="bridge-card">
+          <h2 class="section-title" id="bridge-title"></h2>
+          <div id="bridge"></div>
+        </section>
+
+        <section class="card" id="segment-card">
+          <div class="eyebrow followup-tag" id="segment-tag"></div>
+          <h2 class="section-title" id="segment-title"></h2>
+          <div class="table-wrap" id="segments"></div>
+          <p class="footnote" id="segment-note"></p>
+        </section>
+
+        <section class="card" id="facts-card">
+          <h2 class="section-title" id="facts-title"></h2>
+          <div class="grid-2 tight">
+            <div>
+              <div class="eyebrow">What the data shows</div>
+              <ul class="facts" id="facts"></ul>
+            </div>
+            <div>
+              <div class="eyebrow">What it can't tell us</div>
+              <ul class="facts gaps" id="gaps"></ul>
+              <div class="eyebrow assumptions-label">Assumptions</div>
+              <ul class="facts gaps" id="assumptions"></ul>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="card">
-        <div class="evidence-head">
-          <h2 class="section-title" id="evidence-title"></h2>
-          <div class="attempts" id="attempts"></div>
-        </div>
-        <div id="evidence"></div>
-        <details class="defs">
-          <summary class="mono">Definitions and assumptions sent to the model</summary>
-          <ul id="definitions"></ul>
-        </details>
-      </section>
+        <section class="card">
+          <h2 class="section-title" id="checks-title"></h2>
+          <ul class="checks" id="checks"></ul>
+        </section>
 
-      <section class="card followup">
-        <form class="ask-row" onsubmit="return false">
-          <input class="ask-input" type="text" placeholder="Ask a follow-up, e.g. Which orders did the September refunds come from?" aria-label="Follow-up question">
-          <button class="btn btn-primary" type="submit">Follow up</button>
-        </form>
-        <div class="export-row">
-          <button class="btn btn-quiet" type="button">Export Markdown</button>
-          <button class="btn btn-quiet" type="button">Export JSON</button>
-          <span class="mono muted">Report includes question, definitions, assumptions, every query and result, and the explanation.</span>
-        </div>
-      </section>
+        <section class="card">
+          <div class="evidence-head">
+            <h2 class="section-title" id="evidence-title"></h2>
+            <div class="attempts" id="attempts"></div>
+          </div>
+          <div id="evidence"></div>
+          <details class="defs">
+            <summary class="mono">Definitions given to the model, and data checks</summary>
+            <ul id="definitions"></ul>
+            <ul id="data-checks"></ul>
+          </details>
+        </section>
 
-      <footer class="mono muted foot">Mockup. Figures come from data/expected-results.json. Query log entries are illustrative and were not executed by a model.</footer>
+        <section class="card followup">
+          <form class="ask-row" id="followup-form">
+            <input class="ask-input" id="followup" type="text" placeholder="Ask a follow-up, e.g. Which orders did the September refunds come from?" aria-label="Follow-up question">
+            <button class="btn btn-primary" type="submit">Follow up</button>
+          </form>
+          <div class="export-row">
+            <a class="btn btn-quiet" id="export-md">Export Markdown</a>
+            <a class="btn btn-quiet" id="export-json">Export JSON</a>
+            <button class="btn btn-quiet" type="button" id="replay-btn">Replay saved responses</button>
+            <span class="mono muted">Replay needs no API key: it reuses the saved model responses and reruns the SQL.</span>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
-  <script src="mock-investigation.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
