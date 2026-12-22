@@ -17,12 +17,14 @@
       <button class="rail-new" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
       <a class="rail-link" id="report-link" href="#report"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13v-7"/></svg>Monthly report</a>
       <a class="rail-link" id="data-link" href="#data"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Data and rules</a>
+      <details class="saved" id="saved" open>
+      <summary class="rail-label">Investigations</summary>
       <label class="jump">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
         <input id="jump" type="search" placeholder="Search" aria-label="Search saved investigations">
       </label>
-      <div class="rail-label">Investigations</div>
       <nav class="rail-list" id="rail-list" aria-label="Saved investigations"></nav>
+      </details>
     </aside>
 
     <main class="main" id="top">
@@ -95,6 +97,8 @@
             <summary class="pill-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export</summary>
             <div class="menu-list">
               <a id="export-md">Markdown report (.md)</a>
+              <a id="export-csv">Figures for a spreadsheet (.csv)</a>
+              <a id="copy-summary" href="#" role="button">Copy summary for email or Slack</a>
               <a id="export-json">Full run data (.json)</a>
             </div>
           </details>
@@ -112,6 +116,7 @@
 
       <div id="investigation" hidden>
         <section class="strip" id="kpis" aria-label="Key figures"></section>
+        <p class="definition">Net sales = gross sales − refunds. A refund counts in the month it was issued, even when the order is older. <a href="#data">Company rules</a></p>
 
         <section class="story">
           <div class="panel">
@@ -162,7 +167,7 @@
             <div class="eyebrow assumptions-label">Data checks before the run</div>
             <ul class="plain" id="data-checks"></ul>
           </details>
-          <div class="run-line"><span class="mono muted" id="answer-meta"></span><button class="pill-btn" type="button" id="replay-btn">Replay without an API key</button></div>
+          <div class="run-line"><span class="mono muted" id="answer-meta"></span><button class="pill-btn" type="button" id="replay-btn"title="Runs the saved answer again from its saved model responses, with no API key, and checks every result matches">Re-check this answer</button></div>
         </section>
       </div>
     </main>

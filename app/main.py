@@ -50,7 +50,7 @@ def ask(body: Ask):
     finally:
         conn.close()
     if not run["responses"]:  # the model never answered, e.g. missing credentials: nothing worth saving
-        raise HTTPException(502, run["stop_reason"])
+        raise HTTPException(502, run["stop_reason"].removeprefix("model call failed: "))
     store.save(run)
     return run
 
@@ -70,6 +70,12 @@ def replay(run_id: str):
 def export_md(run_id: str):
     return PlainTextResponse(store.to_markdown(_load(run_id)),
                              headers={"Content-Disposition": f'attachment; filename="{run_id}.md"'})
+
+
+@app.get("/api/runs/{run_id}/export.csv", response_class=PlainTextResponse)
+def export_csv(run_id: str):
+    return PlainTextResponse(store.to_csv(_load(run_id)), media_type="text/csv",
+                             headers={"Content-Disposition": f'attachment; filename="{run_id}.csv"'})
 
 
 @app.get("/api/runs/{run_id}/export.json")

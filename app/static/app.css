@@ -287,6 +287,10 @@ pre.sql {
   .rail { position: static; height: auto; margin: 12px 12px 0; }
   .main { padding: 24px 20px 64px; }
   .title { font-size: 30px; }
+  .title.long { font-size: 24px; }
+  .saved > summary { pointer-events: auto; cursor: pointer; }
+  .saved > summary::after { content: " +"; color: var(--accent); }
+  .saved[open] > summary::after { content: " −"; }
   .strip { grid-template-columns: minmax(0, 1fr); }
   .map { min-height: 0; }
   .tile { flex: none !important; }
@@ -296,6 +300,14 @@ pre.sql {
   .attempt-body { padding-left: 0; }
 }
 .brand { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; padding: 0 8px 10px; }
+.saved { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.saved > summary { list-style: none; cursor: default; pointer-events: none; }
+.saved > summary::-webkit-details-marker { display: none; }
+.saved[open] { flex: 1; }
+.rail-group { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); padding: 14px 8px 4px; }
+.title.long { font-size: 34px; line-height: 1.2; }
+.definition { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.definition a { color: var(--accent); }
 .rail-new {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px; margin-bottom: 8px;
   border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff;

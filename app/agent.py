@@ -62,8 +62,9 @@ class LiveClient:
         except self._anthropic.APIConnectionError as e:
             raise ModelError(f"could not reach the API: {e}") from e
         except TypeError as e:  # raised by the SDK when no credentials are configured
-            raise ModelError("no Claude API credentials found. Run `ant auth login` "
-                             "or set ANTHROPIC_API_KEY in .env, then restart the server") from e
+            raise ModelError("Lucent can't reach the model yet: no Claude credentials on this computer. "
+                             "Open a saved investigation to see how it works, or sign in with "
+                             "`ant auth login` and restart the server") from e
         return resp.to_dict()
 
 

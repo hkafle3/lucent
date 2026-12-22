@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 from pathlib import Path
 
@@ -29,6 +31,26 @@ def list_runs() -> list[dict]:
     return [{k: r.get(k) for k in ("id", "parent_id", "replay_of", "question", "created_at", "mode", "status")} for r in runs]
 
 
+def _usd(cents: int) -> str:
+    return f"{cents / 100:.2f}"
+
+
+def to_csv(run: dict) -> str:
+    """Report figures in dollars, one row per period and per breakdown group, for a spreadsheet."""
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["section", "group", "period", "start", "end_excluded", "gross_usd", "refunds_usd", "net_usd", "source_query"])
+    r = run.get("report") or {}
+    for p in r.get("periods", []):
+        w.writerow(["total", "all", p["label"], p["start"], p["end_exclusive"],
+                    _usd(p["gross_cents"]), _usd(p["refunds_cents"]), _usd(p["net_cents"]), p["source_query"]])
+    bd = r.get("breakdown") or {}
+    for x in bd.get("rows", []):
+        w.writerow([bd["dimension"], x["group"], x["period_label"], "", "",
+                    _usd(x["gross_cents"]), _usd(x["refunds_cents"]), _usd(x["net_cents"]), bd["source_query"]])
+    return out.getvalue()
+
+
 def _table(columns, rows) -> str:
     lines = ["| " + " | ".join(map(str, columns)) + " |", "|" + " --- |" * len(columns)]
     lines += ["| " + " | ".join(map(str, r)) + " |" for r in rows]
@@ -45,16 +67,16 @@ def to_markdown(run: dict) -> str:
            "- Exported from Lucent", "",
            "## Answer", "", r.get("headline", "_No report was submitted._"), ""]
     if r.get("periods"):
-        out += ["## Figures (integer USD cents)", "",
+        out += ["## Figures (USD)", "",
                 _table(["period", "start", "end (excluded)", "gross", "refunds", "net", "source"],
-                       [[p["label"], p["start"], p["end_exclusive"], p["gross_cents"], p["refunds_cents"],
-                         p["net_cents"], p["source_query"]] for p in r["periods"]])]
+                       [[p["label"], p["start"], p["end_exclusive"], "$" + _usd(p["gross_cents"]), "$" + _usd(p["refunds_cents"]),
+                         "$" + _usd(p["net_cents"]), p["source_query"]] for p in r["periods"]])]
     if r.get("breakdown", {}).get("rows"):
         bd = r["breakdown"]
         out += [f"## Breakdown by {bd['dimension']} (source {bd['source_query']})", "",
-                _table([bd["dimension"], "period", "gross", "refunds", "net"],
-                       [[x["group"], x["period_label"], x["gross_cents"], x["refunds_cents"], x["net_cents"]]
-                        for x in bd["rows"]])]
+                _table([bd["dimension"], "period", "gross (USD)", "refunds (USD)", "net (USD)"],
+                       [[x["group"], x["period_label"], "$" + _usd(x["gross_cents"]), "$" + _usd(x["refunds_cents"]),
+                         "$" + _usd(x["net_cents"])] for x in bd["rows"]])]
     out += ["## Observed facts", ""] + [f"- {f['text']} ({f['source_query']})" for f in r.get("facts", [])] + [""]
     out += ["## Cannot be established from this data", ""] + [f"- {m}" for m in r.get("missing_evidence", [])] + [""]
     out += ["## Assumptions", ""] + [f"- {a}" for a in r.get("assumptions", [])] + [""]

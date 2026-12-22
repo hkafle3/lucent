@@ -52,3 +52,10 @@ def test_monthly_report_endpoint(client):
     assert r.status_code == 200 and r.json()["months_available"][0] == "2026-07"
     assert client.get("/api/report", params={"first": "2025-01"}).status_code == 400
     assert client.get("/api/report", params={"gross": "made-up"}).status_code == 400
+
+
+def test_csv_export_is_in_dollars(client):
+    run_id = client.get("/api/runs").json()[0]["id"]
+    lines = client.get(f"/api/runs/{run_id}/export.csv").text.splitlines()
+    assert lines[0].startswith("section,group,period")
+    assert any(",950.00,15.00,935.00," in line for line in lines)  # August: gross, refunds, net

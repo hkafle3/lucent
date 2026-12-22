@@ -58,17 +58,31 @@
     return runs;
   }
 
+  const MODE_HELP = {
+    LIVE: "Answered by the model",
+    REPLAY: "A re-check of a saved answer",
+    SIMULATED: "Scripted demo with hand-written model responses",
+  };
+
+  // Follow-ups and re-checks sit under the answer they came from. Scripted demos go in their own group.
   function drawRail() {
     const q = $("jump").value.trim().toLowerCase();
-    const children = (id) => runs.filter((r) => r.parent_id === id);
-    const item = (r, depth) => `<a class="rail-item ${current && r.id === current.id ? "active" : ""} ${depth ? "child" : ""}" href="#run=${r.id}">
-        <span><span class="rail-q">${r.replay_of ? "Replay · " : ""}${esc(r.question)}</span><span class="rail-mode">${r.mode}</span></span></a>`
+    const parentOf = (r) => r.parent_id || r.replay_of;
+    const children = (id) => runs.filter((r) => parentOf(r) === id);
+    const item = (r, depth) => `<a class="rail-item ${current && r.id === current.id ? "active" : ""} ${depth ? "child" : ""}" href="#run=${r.id}" title="${MODE_HELP[r.mode] || ""}">
+        <span><span class="rail-q">${r.replay_of ? "Re-check · " : ""}${esc(r.question)}</span><span class="rail-mode">${r.mode}</span></span></a>`
       + children(r.id).map((c) => item(c, depth + 1)).join("");
+    const top = runs.filter((r) => !parentOf(r) || !runs.some((p) => p.id === parentOf(r)));
     const html = q
       ? runs.filter((r) => r.question.toLowerCase().includes(q)).map((r) => item(r, 0)).join("")
-      : runs.filter((r) => !r.parent_id || !runs.some((p) => p.id === r.parent_id)).map((r) => item(r, 0)).join("");
+      : top.filter((r) => r.mode !== "SIMULATED").map((r) => item(r, 0)).join("")
+        + (top.some((r) => r.mode === "SIMULATED")
+          ? `<div class="rail-group">Scripted demos</div>` + top.filter((r) => r.mode === "SIMULATED").map((r) => item(r, 0)).join("") : "");
     $("rail-list").innerHTML = html || `<div class="rail-mode" style="padding:8px">${q ? "No match." : "No saved investigations yet."}</div>`;
   }
+
+  // The first answer to show: the newest one the model gave, not a re-check or a scripted demo.
+  const landing = () => (runs.find((r) => r.mode === "LIVE" && !r.replay_of && !r.parent_id) || runs[0]);
 
   // ---------- data flow ----------
 
@@ -117,6 +131,7 @@
 
     // Highlight the first money phrase of the headline, e.g. "fell $95.00".
     const headline = esc(report ? report.headline : "No report was produced.");
+    $("headline").classList.toggle("long", headline.length > 140);
     $("headline").innerHTML = headline.replace(/((?:fell|rose|dropped|declined|grew|increased|decreased|by)\s+)?\$[\d,]+(?:\.\d{2})?/, (m) => `<span class="accent">${m}</span>`);
     $("mode-badge").textContent = run.mode;
     $("mode-badge").className = "badge " + run.mode;
@@ -143,6 +158,7 @@
 
     $("export-md").href = `/api/runs/${run.id}/export.md`;
     $("export-json").href = `/api/runs/${run.id}/export.json`;
+    $("export-csv").href = `/api/runs/${run.id}/export.csv`;
   }
 
   function renderStrip(run, periods, two) {
@@ -266,17 +282,29 @@
     $("assumptions-title").textContent = `Assumptions (${report.assumptions.length})`;
   }
 
+  // Query results keep their raw values; columns holding cents are shown as dollars.
+  const isCents = (col) => /cents/i.test(col);
+  const cell = (col, v) => typeof v !== "number" ? esc(v)
+    : isCents(col) ? `<span title="${v.toLocaleString("en-US")} cents">${usd(v)}</span>` : v.toLocaleString("en-US");
+
+  function summaryText(run) {
+    const r = run.report;
+    return [r.headline, "", "What the data shows:", ...r.facts.map((f) => `- ${f.text}`), "",
+      "What it can't tell us:", ...r.missing_evidence.map((m) => `- ${m}`), "",
+      `Source: Lucent investigation ${run.id} (${run.mode}), ${run.attempts.length} read-only queries. Net sales = gross sales - refunds; refunds count in the month issued.`].join("\n");
+  }
+
   function renderEvidence(run) {
     const failed = run.attempts.filter((a) => a.status !== "ok").length;
     $("evidence-title").textContent = "How we got this";
     $("attempts").innerHTML = Array.from({ length: run.max_attempts }, (_, i) => `<span class="pip ${run.attempts[i] ? run.attempts[i].status : ""}"></span>`).join("")
-      + `<span style="margin-left:6px">${run.attempts.length} of ${run.max_attempts} queries${failed ? `, ${failed} failed` : ""}</span>`;
+      + `<span style="margin-left:6px">${run.attempts.length} ${run.attempts.length === 1 ? "query" : "queries"} used, limit ${run.max_attempts}${failed ? ` · ${failed} failed` : ""}</span>`;
     $("evidence").innerHTML = run.attempts.map((a) => `
       <details class="attempt" id="${esc(a.id)}">
         <summary><span class="attempt-id">${esc(a.id)}</span><span>${esc(a.purpose)}</span><span class="muted ms">${a.row_count} ${a.row_count === 1 ? "row" : "rows"}${a.truncated ? " (cut at the limit)" : ""}</span><span class="pill ${a.status}">${a.status}</span></summary>
         <div class="attempt-body">
           <pre class="sql">${esc(a.sql)}</pre>
-          ${a.error ? `<div class="err">Error: ${esc(a.error)}</div>` : a.rows.length ? `<div class="table-wrap"><table><thead><tr>${a.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${a.rows.map((r) => `<tr>${r.map((v) => `<td>${typeof v === "number" ? v.toLocaleString("en-US") : esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="muted">No rows matched.</div>`}
+          ${a.error ? `<div class="err">Error: ${esc(a.error)}</div>` : a.rows.length ? `<div class="table-wrap"><table><thead><tr>${a.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${a.rows.map((r) => `<tr>${r.map((v, i) => `<td>${cell(a.columns[i], v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${a.columns.some(isCents) ? `<p class="footnote">Amounts shown in dollars. The database stores cents; hover a figure to see them.</p>` : ""}` : `<div class="muted">No rows matched.</div>`}
         </div>
       </details>`).join("") || `<p class="muted">No queries ran.</p>`;
 
@@ -312,6 +340,16 @@
       banner(err.message, "error");
     } finally {
       e.currentTarget.disabled = false;
+    }
+  });
+  $("copy-summary").addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (!current || !current.report) return banner("This investigation has no report to copy.", "error");
+    try {
+      await navigator.clipboard.writeText(summaryText(current));
+      banner("Summary copied. Paste it into an email or Slack.", "info");
+    } catch {
+      banner("Your browser blocked copying. Use the Markdown export instead.", "error");
     }
   });
   $("new-btn").addEventListener("click", () => {
@@ -423,7 +461,7 @@
       if (view === "data") return await loadData();
       if (id) return await open(id);
       await refreshRail();
-      if (location.hash !== "#new" && runs.length) location.hash = `run=${runs[0].id}`;
+      if (location.hash !== "#new" && runs.length) location.hash = `run=${landing().id}`;
       else { showEmpty(); drawRail(); }
     } catch (e) {
       banner(e.message, "error");
@@ -437,5 +475,7 @@
     if (current && current.report && narrow !== wasNarrow) renderBridge(current.report.periods.length >= 2 ? [current.report.periods[0], current.report.periods.at(-1)] : null);
     wasNarrow = narrow;
   });
+  // On a phone the saved list starts folded, so the answer is the first thing on screen.
+  if (matchMedia("(max-width: 900px)").matches) $("saved").open = false;
   route();
 })();
