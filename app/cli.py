@@ -3,6 +3,7 @@
   python -m app.cli ask "Why did net sales drop from August to September 2026?" [--parent RUN_ID]
   python -m app.cli replay RUN_ID      # no API key needed
   python -m app.cli simulate           # saves the hand-scripted SIMULATED runs in data/simulated/
+  python -m app.cli check              # checks the five reference cases, writes docs/check-results.md
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import json
 
 from dotenv import load_dotenv
 
-from app import agent, sqltool, store
+from app import agent, refcheck, sqltool, store
 
 
 def _summary(run: dict, path) -> None:
@@ -35,8 +36,16 @@ def main() -> None:
     a.add_argument("--parent")
     sub.add_parser("replay").add_argument("run_id")
     sub.add_parser("simulate")
+    sub.add_parser("check")
     args = p.parse_args()
 
+    if args.cmd == "check":
+        results = refcheck.run_all()
+        refcheck.REPORT.write_text(refcheck.to_markdown(results))
+        for r in results:
+            print(f"{'PASS' if r['passed'] else 'FAIL'} {r['id']} [{r['mode']}] {r['observed']}")
+        print(f"Saved to {refcheck.REPORT}")
+        return
     conn = sqltool.connect(store.DB)
     if args.cmd == "simulate":
         for path in sorted((store.ROOT / "data" / "simulated").glob("*.json")):
