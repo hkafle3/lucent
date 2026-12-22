@@ -74,7 +74,7 @@
     $("meta-row").hidden = true;
     $("stop-note").hidden = true;
     $("headline").textContent = "Ask what changed in sales.";
-    for (const id of ["followup-btn", "export-md", "export-json"]) $(id).hidden = true;
+    for (const id of ["followup-btn", "export-menu"]) $(id).hidden = true;
     showCommand(true);
   }
 
@@ -101,7 +101,7 @@
 
     $("investigation").hidden = false;
     $("meta-row").hidden = false;
-    for (const id of ["followup-btn", "export-md", "export-json"]) $(id).hidden = false;
+    for (const id of ["followup-btn", "export-menu"]) $(id).hidden = false;
     showCommand(false);
     $("question").value = run.question;
 
@@ -317,6 +317,10 @@
       e.preventDefault();
       $("jump").focus();
     }
+  });
+  // Close the export menu after a choice or a click elsewhere.
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#export-menu summary")) $("export-menu").open = false;
   });
   // In-page links scroll without touching the hash, which holds the open run.
   document.addEventListener("click", (e) => {

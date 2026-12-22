@@ -25,16 +25,14 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg>
         <span>Sales data</span><span class="mono soft">read-only</span>
       </div>
+      <button class="rail-new" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
       <label class="jump">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
-        <input id="jump" type="search" placeholder="Jump" aria-label="Filter saved investigations">
+        <input id="jump" type="search" placeholder="Search" aria-label="Search saved investigations">
         <kbd>/</kbd>
       </label>
       <div class="rail-label">Investigations</div>
       <nav class="rail-list" id="rail-list" aria-label="Saved investigations"></nav>
-      <div class="rail-foot">
-        <button class="rail-new" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
-      </div>
     </aside>
 
     <main class="main" id="top">
@@ -49,10 +47,15 @@
         </div>
         <p class="stop-note" id="stop-note" hidden></p>
         <div class="toolbar">
-          <button class="pill-btn" type="button" id="ask-btn">Ask <kbd>⌘K</kbd></button>
-          <button class="pill-btn" type="button" id="followup-btn">Follow up</button>
-          <a class="pill-btn" id="export-md">Export .md</a>
-          <a class="pill-btn" id="export-json">Export .json</a>
+          <button class="pill-btn" type="button" id="ask-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New question <kbd>⌘K</kbd></button>
+          <button class="pill-btn" type="button" id="followup-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h7a3 3 0 0 1 0 6H5M7 7.5 4.5 10 7 12.5"/></svg>Follow up</button>
+          <details class="menu" id="export-menu">
+            <summary class="pill-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export</summary>
+            <div class="menu-list">
+              <a id="export-md">Markdown report (.md)</a>
+              <a id="export-json">Full run data (.json)</a>
+            </div>
+          </details>
         </div>
         <div class="command" id="command" hidden>
           <form class="ask-row" id="ask-form">
