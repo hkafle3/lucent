@@ -21,15 +21,10 @@
           <line x1="22.8" y1="9.3" x2="25.5" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <div class="workspace">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg>
-        <span>Sales data</span><span class="mono soft">read-only</span>
-      </div>
       <button class="rail-new" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
       <label class="jump">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
         <input id="jump" type="search" placeholder="Search" aria-label="Search saved investigations">
-        <kbd>/</kbd>
       </label>
       <div class="rail-label">Investigations</div>
       <nav class="rail-list" id="rail-list" aria-label="Saved investigations"></nav>
@@ -37,7 +32,6 @@
 
     <main class="main" id="top">
       <header class="page-head">
-        <div class="eyebrow">Investigation</div>
         <h1 class="title" id="headline">Ask what changed in sales.</h1>
         <p class="trust" id="trust" hidden></p>
         <div class="meta-row" id="meta-row" hidden>
@@ -47,7 +41,7 @@
         </div>
         <p class="stop-note" id="stop-note" hidden></p>
         <div class="toolbar">
-          <button class="pill-btn" type="button" id="ask-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New question <kbd>⌘K</kbd></button>
+          <button class="pill-btn" type="button" id="ask-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New question</button>
           <button class="pill-btn" type="button" id="followup-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h7a3 3 0 0 1 0 6H5M7 7.5 4.5 10 7 12.5"/></svg>Follow up</button>
           <details class="menu" id="export-menu">
             <summary class="pill-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export</summary>
@@ -63,7 +57,7 @@
             <button class="btn btn-primary" type="submit">Ask</button>
           </form>
           <div class="chips" id="chips"></div>
-          <p class="mono muted hint">The model gets the schema and the metric definitions, runs up to 6 read-only queries, and every figure links back to a query.</p>
+          <p class="mono muted hint">Up to 6 read-only queries per question. Every figure links to the query behind it.</p>
         </div>
         <div class="banner" id="banner" role="status" hidden></div>
       </header>
@@ -77,10 +71,6 @@
             <div class="bridge" id="bridge"></div>
           </div>
           <div class="panel" id="breakdown-section">
-            <div class="panel-head">
-              <div class="eyebrow">Where the change came from</div>
-              <span class="mono muted" id="segment-tag"></span>
-            </div>
             <h2 class="section-title" id="segment-title"></h2>
             <div class="map" id="map"></div>
           </div>
@@ -95,7 +85,6 @@
         </details>
 
         <section class="card" id="facts-card">
-          <h2 class="section-title" id="facts-title"></h2>
           <div class="grid-2">
             <div>
               <div class="eyebrow">What the data shows</div>
@@ -113,7 +102,6 @@
         </section>
 
         <section class="card followup" id="followup-card">
-          <div class="eyebrow">Follow-up</div>
           <form class="ask-row" id="followup-form">
             <input class="ask-input" id="followup" type="text" placeholder="Which orders did the September refunds come from?" aria-label="Follow-up question">
             <button class="btn btn-primary" type="submit">Follow up</button>
@@ -121,7 +109,6 @@
         </section>
 
         <section class="card" id="evidence-section">
-          <div class="eyebrow">How we got this</div>
           <div class="evidence-head">
             <h2 class="section-title" id="evidence-title"></h2>
             <div class="attempts" id="attempts"></div>

@@ -63,11 +63,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .logo { color: var(--ink); padding: 0 8px 14px; }
 .logo svg { width: 28px; height: 28px; stroke: none; }
 .logo svg circle, .logo svg line { stroke: currentColor; }
-.workspace {
-  display: flex; align-items: center; gap: 10px; padding: 8px;
-  font-weight: 500; border-bottom: 1px solid var(--rule); margin-bottom: 6px;
-}
-.workspace .mono { margin-left: auto; font-size: 10px; }
 .jump {
   display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px;
   border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--soft);
@@ -81,17 +76,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .rail-list { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; }
 .rail-item {
-  display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: 8px;
+  display: block; padding: 7px 8px; border-radius: 8px;
   color: var(--ink); text-decoration: none; font-size: 13px; line-height: 1.35;
   transition: background .2s var(--ease);
 }
 .rail-item:hover { background: rgba(16, 20, 28, .045); }
 .rail-item.active { background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(16, 20, 28, .05); }
 .rail-item.child { margin-left: 18px; }
-.swatch { width: 18px; height: 18px; border-radius: 6px; flex: none; margin-top: 1px; }
-.swatch.LIVE { background: linear-gradient(135deg, #A7E3C4, #9CC3F5); }
-.swatch.REPLAY { background: linear-gradient(135deg, #B8C6FA, #D7B8F7); }
-.swatch.SIMULATED { background: linear-gradient(135deg, #F7C7A8, #E9B5E3); }
 .rail-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rail-mode { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: .12em; color: var(--soft); margin-top: 2px; }
 

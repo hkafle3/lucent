@@ -51,7 +51,6 @@
     const q = $("jump").value.trim().toLowerCase();
     const children = (id) => runs.filter((r) => r.parent_id === id);
     const item = (r, depth) => `<a class="rail-item ${current && r.id === current.id ? "active" : ""} ${depth ? "child" : ""}" href="#run=${r.id}">
-        <span class="swatch ${r.mode}" aria-hidden="true"></span>
         <span><span class="rail-q">${r.replay_of ? "Replay · " : ""}${esc(r.question)}</span><span class="rail-mode">${r.mode}</span></span></a>`
       + children(r.id).map((c) => item(c, depth + 1)).join("");
     const html = q
@@ -167,8 +166,10 @@
     const refundsLead = Math.abs(d.refunds) >= Math.abs(d.gross);
     $("bridge-title").textContent = `The change in ${refundsLead ? "refunds" : "gross sales"} drives most of the ${usd(Math.abs(d.net))} ${d.net < 0 ? "drop" : "rise"} in net sales`;
 
-    const W = 720, H = 330, top = 48, bottom = 44, bw = 112;
-    const xs = [150, W - 150 - bw];
+    // On a narrow screen the bars sit closer and the sum moves under the chart, so text keeps its size.
+    const narrow = $("bridge").clientWidth < 560;
+    const W = narrow ? 400 : 720, H = narrow ? 420 : 330, top = 48, bottom = narrow ? 134 : 44, bw = narrow ? 88 : 112;
+    const xs = narrow ? [78, W - 78 - bw] : [150, W - 150 - bw];
     // Crop the axis below the smaller net figure so the refund slices stay visible; break marks show the crop.
     const hi = Math.max(a.gross_cents, b.gross_cents), lo0 = Math.min(a.net_cents, b.net_cents);
     const lo = Math.max(0, Math.floor((lo0 - Math.max(hi - lo0, 1) * 0.8) / 1000) * 1000);
@@ -198,16 +199,16 @@
         <text class="val on" x="${x + 14}" y="${yn + 46}">${usd(p.net_cents)}</text>
         <text class="cap" x="${outer}" y="${(yg + yn) / 2 - 2}" text-anchor="${anchor}">Refunds</text>
         <text class="val ref" x="${outer}" y="${(yg + yn) / 2 + 16}" text-anchor="${anchor}">${usd(p.refunds_cents)}</text>
-        <text class="period" x="${x + bw / 2}" y="${H - 14}" text-anchor="middle">${esc(p.label)}</text>`;
+        <text class="period" x="${x + bw / 2}" y="${base + 28}" text-anchor="middle">${esc(p.label)}</text>`;
     });
     // The change, written as a short sum in the free space between the bars: gross, minus refunds, equals net.
-    const [x1, x2] = [xs[0] + bw + 8, xs[1] - 8], mid = (x1 + x2) / 2;
+    const [x1, x2] = [xs[0] + bw + 8, xs[1] - 8], mid = narrow ? W / 2 : (x1 + x2) / 2;
     const ga = y(a.gross_cents), gb = y(b.gross_cents), na = y(a.net_cents), nb = y(b.net_cents);
     const verb = (v) => (v > 0 ? "rose" : v < 0 ? "fell" : "unchanged");
     const row = (yy, name, v, goodWhenUp, lead) =>
       `<text class="chg${lead ? " lead" : ""}" x="${mid - 82}" y="${yy}" fill="${tone(v, goodWhenUp)}">${name} ${verb(v)}</text>
        <text class="chg${lead ? " lead" : ""}" x="${mid + 82}" y="${yy}" text-anchor="end" fill="${tone(v, goodWhenUp)}">${v ? usd(Math.abs(v)) : ""}</text>`;
-    const y0 = Math.min(Math.max(na, nb) + 34, base - 66);
+    const y0 = narrow ? base + 66 : Math.min(Math.max(na, nb) + 34, base - 66);
     svg += `<line class="link" x1="${x1}" y1="${ga}" x2="${x2}" y2="${gb}"/>
       <line class="link" x1="${x1}" y1="${na}" x2="${x2}" y2="${nb}"/>`
       + row(y0, "Gross", d.gross, true, !refundsLead)
@@ -235,15 +236,13 @@
     const totalChange = b.net_cents - a.net_cents;
     const moved = rows.reduce((t, r) => t + Math.abs(r.dN), 0) || 1;
 
-    $("segment-tag").innerHTML = `by ${esc(bd.dimension)} ${src(bd.source_query)}`;
     $("exact-title").textContent = `Exact figures by ${bd.dimension}, ${short(a.label)} to ${short(b.label)}`;
-    $("segment-title").textContent = rows[0].dN < 0 && totalChange < 0
+    $("segment-title").innerHTML = esc(rows[0].dN < 0 && totalChange < 0
       ? `${cap(rows[0].group)} accounts for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop`
-      : `Net sales change by ${bd.dimension}`;
+      : `Net sales change by ${bd.dimension}`) + src(bd.source_query);
     $("map").innerHTML = rows.map((r) => `
       <div class="tile" style="flex:${Math.max(Math.abs(r.dN) / moved, 0.15)}">
         <div class="tile-head"><span class="tile-name">${esc(cap(r.group))}</span><span class="tile-share">${Math.round(Math.abs(r.dN) / moved * 100)}% of the ${totalChange < 0 ? "drop" : "change"}</span></div>
-        <div class="tile-sub">net ${usd(r.netA)} → ${usd(r.netB)}</div>
         <div class="tile-net">${signed(r.dN)}</div>
         <div class="tile-sub">refunds ${signed(r.dR)} · gross ${signed(r.dG)}</div>
       </div>`).join("");
@@ -253,13 +252,13 @@
     $("segments").innerHTML = `<table><thead><tr><th>${esc(bd.dimension)}</th><th>Net ${esc(short(a.label))}</th><th>Net ${esc(short(b.label))}</th><th>Δ Gross</th><th>Δ Refunds</th><th>Δ Net</th></tr></thead>
       <tbody>${rows.map((r) => tr(r)).join("")}${tr({ group: "Total", netA: sum("netA"), netB: sum("netB"), dG: sum("dG"), dR: sum("dR"), dN: sum("dN") }, true)}</tbody></table>`;
     const ok = sum("netA") === a.net_cents && sum("netB") === b.net_cents;
-    $("segment-note").innerHTML = `Tile size shows each ${esc(bd.dimension)}'s share of the net change. Refunds are assigned to the segment of the customer on the original order. Totals ${ok ? "match" : "<strong>do not match</strong>"} the period figures above.`;
+    $("segment-note").hidden = ok;
+    $("segment-note").textContent = ok ? "" : "These totals do not match the period figures above.";
   }
 
   function renderFacts(report) {
     $("facts-card").hidden = !report;
     if (!report) return;
-    $("facts-title").textContent = report.missing_evidence.length ? "What the queries establish, and what they can't" : "What the queries establish";
     $("facts").innerHTML = report.facts.map((f) => `<li>${esc(f.text)}${src(f.source_query)}</li>`).join("");
     $("gaps").innerHTML = report.missing_evidence.map((g) => `<li>${esc(g)}</li>`).join("") || "<li>None stated.</li>";
     $("assumptions").innerHTML = report.assumptions.map((g) => `<li>${esc(g)}</li>`).join("") || "<li>None stated.</li>";
@@ -268,12 +267,12 @@
 
   function renderEvidence(run) {
     const failed = run.attempts.filter((a) => a.status !== "ok").length;
-    $("evidence-title").textContent = `${run.attempts.length} ${run.attempts.length === 1 ? "query" : "queries"} ran${failed ? `, ${failed} failed or ${failed === 1 ? "was" : "were"} rejected` : ""}. Figures above link to them.`;
+    $("evidence-title").textContent = "How we got this";
     $("attempts").innerHTML = Array.from({ length: run.max_attempts }, (_, i) => `<span class="pip ${run.attempts[i] ? run.attempts[i].status : ""}"></span>`).join("")
-      + `<span style="margin-left:6px">${run.attempts.length} of ${run.max_attempts}</span>`;
+      + `<span style="margin-left:6px">${run.attempts.length} of ${run.max_attempts} queries${failed ? `, ${failed} failed` : ""}</span>`;
     $("evidence").innerHTML = run.attempts.map((a) => `
       <details class="attempt" id="${esc(a.id)}">
-        <summary><span class="attempt-id">${esc(a.id)}</span><span>${esc(a.purpose)}</span><span class="mono muted ms">${a.ms} ms · ${a.row_count} rows${a.truncated ? " (cut)" : ""}</span><span class="pill ${a.status}">${a.status}</span></summary>
+        <summary><span class="attempt-id">${esc(a.id)}</span><span>${esc(a.purpose)}</span><span class="muted ms">${a.row_count} ${a.row_count === 1 ? "row" : "rows"}${a.truncated ? " (cut at the limit)" : ""}</span><span class="pill ${a.status}">${a.status}</span></summary>
         <div class="attempt-body">
           <pre class="sql">${esc(a.sql)}</pre>
           ${a.error ? `<div class="err">Error: ${esc(a.error)}</div>` : a.rows.length ? `<div class="table-wrap"><table><thead><tr>${a.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${a.rows.map((r) => `<tr>${r.map((v) => `<td>${typeof v === "number" ? v.toLocaleString("en-US") : esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="muted">No rows matched.</div>`}
@@ -362,5 +361,12 @@
     }
   }
   window.addEventListener("hashchange", route);
+  // The chart picks its layout from its width, so redraw it when that changes.
+  let wasNarrow = null;
+  window.addEventListener("resize", () => {
+    const narrow = $("bridge").clientWidth < 560;
+    if (current && current.report && narrow !== wasNarrow) renderBridge(current.report.periods.length >= 2 ? [current.report.periods[0], current.report.periods.at(-1)] : null);
+    wasNarrow = narrow;
+  });
   route();
 })();
