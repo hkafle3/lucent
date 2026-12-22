@@ -116,6 +116,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .badge.status-complete_with_warnings { color: var(--warn); }
 .badge.status-incomplete, .badge.status-failed { color: var(--down); }
 .stop-note { margin: 0; color: var(--down); }
+.trust { margin: 0; font-size: 15px; color: var(--muted); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.trust-mark { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; flex: none; transform: translateY(2px); }
+.trust-mark.ok { background: var(--ok); }
+.trust-mark.warn { background: var(--warn); }
+.trust-link { color: var(--accent); text-decoration: none; }
+.trust-link:hover { text-decoration: underline; }
+.mode-note { font-size: 13px; }
 
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
 .pill-btn {
@@ -200,7 +207,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .tile-name { font-weight: 500; font-size: 15px; color: #3B55C9; }
 .tile:nth-child(3n+2) .tile-name { color: #6E45C4; }
 .tile:nth-child(3n+3) .tile-name { color: #157A55; }
-.tile-share { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--soft); }
+.tile-share { font-size: 12px; color: var(--muted); }
 .tile-net { font-size: 26px; letter-spacing: -0.03em; grid-row: span 2; align-self: center; }
 .tile-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 

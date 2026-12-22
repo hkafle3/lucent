@@ -110,12 +110,25 @@
     $("headline").innerHTML = headline.replace(/((?:fell|rose|dropped|declined|grew|increased|decreased|by)\s+)?\$[\d,]+(?:\.\d{2})?/, (m) => `<span class="accent">${m}</span>`);
     $("mode-badge").textContent = run.mode;
     $("mode-badge").className = "badge " + run.mode;
-    $("status-badge").textContent = { complete: "Complete", complete_with_warnings: "Check warnings", incomplete: "Incomplete", failed: "Failed" }[run.status] || run.status;
+    $("mode-note").textContent = {
+      LIVE: "Answered by the model, saved " + run.created_at.slice(0, 10),
+      REPLAY: "Saved model responses, queries rerun on the data",
+      SIMULATED: "Demo run with hand-written model responses",
+    }[run.mode] || "";
+    // A complete run needs no status badge: the trust line below the title covers it.
+    $("status-badge").hidden = run.status === "complete";
+    $("status-badge").textContent = { complete_with_warnings: "Check warnings", incomplete: "Incomplete", failed: "Failed" }[run.status] || run.status;
     $("status-badge").className = "badge status-" + run.status;
+    const passed = run.checks.filter((c) => c.passed).length;
+    $("trust").hidden = !report;
+    $("trust").innerHTML = passed === run.checks.length
+      ? `<span class="trust-mark ok" aria-hidden="true">✓</span>All ${run.checks.length} checks passed. Every figure on this page matches a query run on the sales data. <a href="#evidence-section" class="trust-link">See how we got this</a>`
+      : `<span class="trust-mark warn" aria-hidden="true">!</span>${run.checks.length - passed} of ${run.checks.length} checks failed, so some figures may not match the queries. <a href="#evidence-section" class="trust-link">Review the checks</a>`;
     $("answer-meta").textContent = `${run.model_config.model} · effort ${run.model_config.effort} · ${run.created_at.replace("T", " ").slice(0, 16)} UTC`
       + (run.parent_id ? " · follow-up" : "") + (run.replay_of ? ` · replay of ${run.replay_of}` : "");
-    $("stop-note").hidden = run.status === "complete";
-    $("stop-note").textContent = run.status === "complete" ? "" : `Stopped: ${run.stop_reason}. Queries that ran are shown below.`;
+    const stopped = run.status === "incomplete" || run.status === "failed";
+    $("stop-note").hidden = !stopped;
+    $("stop-note").textContent = stopped ? `The investigation stopped before it finished (${run.stop_reason}). The queries that ran are shown below.` : "";
 
     renderStrip(run, periods, two);
     renderBridge(two);
@@ -138,7 +151,7 @@
       return `<div class="kpi">
         <div class="kpi-label">${label}${src(cur.source_query)}</div>
         <div class="kpi-pair"><span class="kpi-value" title="${cents(cur[key])}">${usd(cur[key])}</span>${delta === null ? "" : `<span class="delta ${cls}">${signed(delta)}</span>`}</div>
-        <div class="kpi-caption">${esc(cur.label)}${prev ? ` · ${esc(short(prev.label))} ${usd(prev[key])}` : ""}</div>
+        <div class="kpi-caption">${esc(cur.label)}${prev ? `, ${delta > 0 ? "up from" : delta < 0 ? "down from" : "same as"} ${usd(prev[key])} in ${esc(short(prev.label))}` : ""}</div>
       </div>`;
     };
     $("kpis").innerHTML = money("Gross sales", "gross_cents", false) + money("Refunds", "refunds_cents", true) + money("Net sales", "net_cents", false);
@@ -212,7 +225,7 @@
       : `Net sales change by ${bd.dimension}`;
     $("map").innerHTML = rows.map((r) => `
       <div class="tile" style="flex:${Math.max(Math.abs(r.dN) / moved, 0.15)}">
-        <div class="tile-head"><span class="tile-name">${esc(cap(r.group))}</span><span class="tile-share">${Math.round(Math.abs(r.dN) / moved * 100)}% OF CHANGE</span></div>
+        <div class="tile-head"><span class="tile-name">${esc(cap(r.group))}</span><span class="tile-share">${Math.round(Math.abs(r.dN) / moved * 100)}% of the ${totalChange < 0 ? "drop" : "change"}</span></div>
         <div class="tile-sub">net ${usd(r.netA)} → ${usd(r.netB)}</div>
         <div class="tile-net">${signed(r.dN)}</div>
         <div class="tile-sub">refunds ${signed(r.dR)} · gross ${signed(r.dG)}</div>
@@ -307,7 +320,7 @@
   });
   // In-page links scroll without touching the hash, which holds the open run.
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("a.src");
+    const a = e.target.closest("a.src, a.trust-link");
     if (!a) return;
     e.preventDefault();
     const el = document.querySelector(a.getAttribute("href"));
