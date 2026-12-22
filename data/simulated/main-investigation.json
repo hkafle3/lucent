@@ -1,0 +1,206 @@
+{
+  "_about": "SIMULATED model responses written by hand for tests and for demonstrating the page before a live run. They are not real API output. Q2 fails on purpose to show error handling.",
+  "question": "Why did net sales drop from August to September 2026?",
+  "responses": [
+    {
+      "id": "sim_msg_1",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'll start with the period totals, keeping orders and refunds separate."
+        },
+        {
+          "type": "tool_use",
+          "id": "sim_tu_1",
+          "name": "run_sql",
+          "input": {
+            "sql": "WITH g AS (SELECT substr(order_date,1,7) AS period, SUM(amount_cents) AS gross_cents FROM orders\n  WHERE order_date >= '2026-08-01' AND order_date < '2026-10-01' GROUP BY 1),\nr AS (SELECT substr(refund_date,1,7) AS period, SUM(amount_cents) AS refunds_cents FROM refunds\n  WHERE refund_date >= '2026-08-01' AND refund_date < '2026-10-01' GROUP BY 1)\nSELECT g.period, gross_cents, COALESCE(refunds_cents,0) AS refunds_cents,\n  gross_cents - COALESCE(refunds_cents,0) AS net_cents FROM g LEFT JOIN r USING (period) ORDER BY 1",
+            "purpose": "Gross, refunds and net by month"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_2",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "sim_tu_2",
+          "name": "run_sql",
+          "input": {
+            "sql": "SELECT c.segment, SUM(r.refund_amount) FROM refunds r JOIN orders o USING (order_id)\nJOIN customers c USING (customer_id) GROUP BY 1",
+            "purpose": "Refunds by segment"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_3",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "text",
+          "text": "That column name was wrong. Retrying with amount_cents."
+        },
+        {
+          "type": "tool_use",
+          "id": "sim_tu_3",
+          "name": "run_sql",
+          "input": {
+            "sql": "WITH g AS (SELECT c.segment, substr(o.order_date,1,7) AS period, SUM(o.amount_cents) AS gross_cents\n  FROM orders o JOIN customers c USING (customer_id)\n  WHERE o.order_date >= '2026-08-01' AND o.order_date < '2026-10-01' GROUP BY 1,2),\nr AS (SELECT c.segment, substr(r.refund_date,1,7) AS period, SUM(r.amount_cents) AS refunds_cents\n  FROM refunds r JOIN orders o USING (order_id) JOIN customers c USING (customer_id)\n  WHERE r.refund_date >= '2026-08-01' AND r.refund_date < '2026-10-01' GROUP BY 1,2)\nSELECT g.segment, g.period, gross_cents, COALESCE(refunds_cents,0) AS refunds_cents,\n  gross_cents - COALESCE(refunds_cents,0) AS net_cents FROM g LEFT JOIN r USING (segment, period) ORDER BY 1,2",
+            "purpose": "Gross and refunds by segment and month"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_4",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "sim_tu_4",
+          "name": "run_sql",
+          "input": {
+            "sql": "SELECT r.refund_id, r.refund_date, r.amount_cents, o.order_id, o.order_date, c.segment\nFROM refunds r JOIN orders o USING (order_id) JOIN customers c USING (customer_id)\nWHERE r.refund_date >= '2026-09-01' AND r.refund_date < '2026-10-01' ORDER BY r.refund_date",
+            "purpose": "September refunds with their original orders"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "sim_msg_5",
+      "type": "message",
+      "role": "assistant",
+      "model": "simulated",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "sim_tu_5",
+          "name": "submit_report",
+          "input": {
+            "headline": "Net sales fell $95.00 from August to September 2026 because refunds rose $100.00 while gross sales rose only $5.00.",
+            "periods": [
+              {
+                "label": "Aug 2026",
+                "start": "2026-08-01",
+                "end_exclusive": "2026-09-01",
+                "gross_cents": 95000,
+                "refunds_cents": 1500,
+                "net_cents": 93500,
+                "source_query": "Q1"
+              },
+              {
+                "label": "Sep 2026",
+                "start": "2026-09-01",
+                "end_exclusive": "2026-10-01",
+                "gross_cents": 95500,
+                "refunds_cents": 11500,
+                "net_cents": 84000,
+                "source_query": "Q1"
+              }
+            ],
+            "breakdown": {
+              "dimension": "segment",
+              "source_query": "Q3",
+              "rows": [
+                {
+                  "group": "large",
+                  "period_label": "Aug 2026",
+                  "gross_cents": 67000,
+                  "refunds_cents": 0,
+                  "net_cents": 67000
+                },
+                {
+                  "group": "large",
+                  "period_label": "Sep 2026",
+                  "gross_cents": 67000,
+                  "refunds_cents": 4000,
+                  "net_cents": 63000
+                },
+                {
+                  "group": "small",
+                  "period_label": "Aug 2026",
+                  "gross_cents": 28000,
+                  "refunds_cents": 1500,
+                  "net_cents": 26500
+                },
+                {
+                  "group": "small",
+                  "period_label": "Sep 2026",
+                  "gross_cents": 28500,
+                  "refunds_cents": 7500,
+                  "net_cents": 21000
+                }
+              ]
+            },
+            "facts": [
+              {
+                "text": "Gross sales were almost unchanged: 95,000 cents in August and 95,500 cents in September.",
+                "source_query": "Q1"
+              },
+              {
+                "text": "Refunds rose from 1,500 to 11,500 cents, more than the 9,500 cent drop in net sales.",
+                "source_query": "Q1"
+              },
+              {
+                "text": "Small-segment customers account for 7,500 cents of September refunds and large-segment customers for 4,000.",
+                "source_query": "Q3"
+              },
+              {
+                "text": "Order O3 has two September refunds (RF2 and RF3) and its 5,000 cents is counted once in gross sales.",
+                "source_query": "Q4"
+              },
+              {
+                "text": "RF5 (4,000 cents) refunds an August order but is dated September 3, so it counts in September.",
+                "source_query": "Q4"
+              }
+            ],
+            "missing_evidence": [
+              "The data does not record why refunds were requested, so the reason for the increase is unknown.",
+              "One month of higher refunds does not show whether the change will continue."
+            ],
+            "assumptions": [
+              "Periods are calendar months in UTC, start included and end excluded."
+            ]
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  ]
+}
