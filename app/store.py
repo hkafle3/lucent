@@ -26,7 +26,7 @@ def load(run_id: str) -> dict:
 
 def list_runs() -> list[dict]:
     runs = [json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"), reverse=True)]
-    return [{k: r.get(k) for k in ("id", "parent_id", "question", "created_at", "mode", "status")} for r in runs]
+    return [{k: r.get(k) for k in ("id", "parent_id", "replay_of", "question", "created_at", "mode", "status")} for r in runs]
 
 
 def _table(columns, rows) -> str:
