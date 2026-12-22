@@ -22,6 +22,7 @@
         </svg>
       </div>
       <button class="rail-new" type="button" id="new-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New investigation</button>
+      <a class="rail-link" id="report-link" href="#report"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13v-7"/></svg>Monthly report</a>
       <label class="jump">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
         <input id="jump" type="search" placeholder="Search" aria-label="Search saved investigations">
@@ -31,7 +32,34 @@
     </aside>
 
     <main class="main" id="top">
-      <header class="page-head">
+      <section id="report-view" hidden>
+        <header class="page-head">
+          <h1 class="title">Monthly report</h1>
+          <p class="muted lede">Fixed, reviewed SQL. No model involved. Change an assumption to see which figures move.</p>
+        </header>
+        <form class="report-controls" id="report-form">
+          <label>From<select id="r-first"></select></label>
+          <label>To<select id="r-last"></select></label>
+          <label>Refunds count in
+            <select id="r-refunds-by">
+              <option value="refund_date">the refund month (rule)</option>
+              <option value="order_date">the original order month</option>
+            </select></label>
+          <label>Gross sales
+            <select id="r-gross">
+              <option value="separate">summed before adding refunds (rule)</option>
+              <option value="joined">summed after joining refunds (faulty)</option>
+            </select></label>
+        </form>
+        <p class="stop-note" id="r-note" hidden></p>
+        <div class="card"><div class="table-wrap" id="r-table"></div></div>
+        <details class="fold">
+          <summary><span>SQL and raw result</span><span class="fold-hint">Show</span></summary>
+          <div class="fold-body"><pre class="sql" id="r-sql"></pre><div class="table-wrap" id="r-raw"></div></div>
+        </details>
+      </section>
+
+      <header class="page-head" id="run-head">
         <h1 class="title" id="headline">Ask what changed in sales.</h1>
         <div class="meta-row" id="meta-row" hidden>
           <span class="badge" id="mode-badge"></span>

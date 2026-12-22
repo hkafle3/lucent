@@ -344,9 +344,67 @@
     el.scrollIntoView({ block: "start" });
   });
 
+  // ---------- monthly report ----------
+
+  function showReport(on) {
+    $("report-view").hidden = !on;
+    $("run-head").hidden = on;
+    $("report-link").classList.toggle("active", on);
+    if (on) $("investigation").hidden = true;
+  }
+
+  async function loadReport() {
+    const params = new URLSearchParams(location.hash.split("?")[1] || "");
+    const r = await api("/api/report?" + params);
+    const opts = r.months_available.map((m) => `<option>${m}</option>`).join("");
+    $("r-first").innerHTML = opts;
+    $("r-last").innerHTML = opts;
+    $("r-first").value = r.first;
+    $("r-last").value = r.last;
+    $("r-refunds-by").value = r.refunds_by;
+    $("r-gross").value = r.gross;
+
+    const key = (x) => x.month + "|" + x.segment;
+    const rule = Object.fromEntries(r.rule_rows.map((x) => [key(x), x]));
+    const months = [...new Set([...r.rows, ...r.rule_rows].map((x) => x.month))];
+    const fields = ["gross_cents", "refunds_cents", "net_cents"];
+    const zero = { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
+    const sumOf = (rows) => Object.fromEntries(fields.map((f) => [f, rows.reduce((t, x) => t + x[f], 0)]));
+    const cell = (x, base) => fields.map((f) => x[f] === base[f] ? `<td>${usd(x[f])}</td>`
+      : `<td class="changed">${usd(x[f])}<span class="was">rule ${usd(base[f])}</span></td>`).join("");
+    let body = "";
+    for (const m of months) {
+      const segs = [...new Set([...r.rows, ...r.rule_rows].filter((x) => x.month === m).map((x) => x.segment))].sort();
+      const pick = (rows, s) => rows.find((x) => x.month === m && x.segment === s) || zero;
+      body += segs.map((s) => `<tr><td>${m} · ${esc(cap(s))}</td>${cell(pick(r.rows, s), pick(r.rule_rows, s))}</tr>`).join("");
+      body += `<tr class="month-total"><td>${m} · Total</td>${cell(sumOf(r.rows.filter((x) => x.month === m)), sumOf(r.rule_rows.filter((x) => x.month === m)))}</tr>`;
+    }
+    $("r-table").innerHTML = `<table><thead><tr><th>Month · segment</th><th>Gross</th><th>Refunds</th><th>Net</th></tr></thead><tbody>${body}</tbody></table>`;
+    $("r-note").hidden = r.follows_rules;
+    $("r-note").textContent = r.follows_rules ? "" : "This view breaks a rule in data/starter/domain.md. Changed figures show the rule figure underneath.";
+    $("r-sql").textContent = `-- start = ${r.params.start}, end (excluded) = ${r.params.end}\n${r.sql}`;
+    $("r-raw").innerHTML = `<table><thead><tr>${["month", "segment", ...fields].map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`
+      + r.rows.map((x) => `<tr><td>${x.month}</td><td>${esc(x.segment)}</td>${fields.map((f) => `<td>${x[f].toLocaleString("en-US")}</td>`).join("")}</tr>`).join("") + "</tbody></table>";
+  }
+
+  $("report-form").addEventListener("change", () => {
+    const p = new URLSearchParams({ first: $("r-first").value, last: $("r-last").value, refunds_by: $("r-refunds-by").value, gross: $("r-gross").value });
+    location.hash = "report?" + p;
+  });
+  // Open the report on the months of the investigation that is open, if any.
+  $("report-link").addEventListener("click", (e) => {
+    const periods = current && current.report ? current.report.periods : [];
+    if (!periods.length) return;
+    e.preventDefault();
+    location.hash = "report?" + new URLSearchParams({ first: periods[0].start.slice(0, 7), last: periods.at(-1).start.slice(0, 7) });
+  });
+
   async function route() {
     const id = (location.hash.match(/run=([\w-]+)/) || [])[1];
+    const onReport = location.hash.startsWith("#report");
+    showReport(onReport);
     try {
+      if (onReport) { if (!runs.length) await refreshRail(); return await loadReport(); }
       if (id) return await open(id);
       await refreshRail();
       if (location.hash !== "#new" && runs.length) location.hash = `run=${runs[0].id}`;

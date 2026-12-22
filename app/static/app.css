@@ -271,7 +271,7 @@ pre.sql {
 .fold-hint::after { content: " +"; }
 .fold[open] .fold-hint::after { content: " −"; }
 .fold[open] .fold-hint { font-size: 0; }
-.fold[open] .fold-hint::after { font-size: 12px; content: "Hide table −"; }
+.fold[open] .fold-hint::after { font-size: 12px; content: "Hide −"; }
 .fold-body { padding: 0 22px 20px; }
 .inline-fold { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; }
 .inline-fold > summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; }
@@ -305,3 +305,22 @@ pre.sql {
   font: 500 14px var(--sans); cursor: pointer;
 }
 .rail-new:hover { background: #262C38; }
+
+/* Monthly report */
+.rail-link {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 4px; border-radius: 10px;
+  color: var(--ink); text-decoration: none; font-weight: 500;
+}
+.rail-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.rail-link:hover, .rail-link.active { background: var(--accent-soft); }
+.lede { margin: 8px 0 0; max-width: 60ch; }
+#r-note { margin-top: 14px; }
+.report-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 24px; }
+.report-controls label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+.report-controls select {
+  font: 400 14px var(--sans); color: var(--ink); padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--surface);
+}
+td .was { display: block; font-size: 11px; color: var(--muted); }
+td.changed { color: var(--down); }
+tr.month-total td { font-weight: 500; border-bottom: 1px solid var(--border); }
