@@ -74,7 +74,7 @@
     $("meta-row").hidden = true;
     $("stop-note").hidden = true;
     $("headline").textContent = "Ask what changed in sales.";
-    for (const id of ["followup-btn", "replay-btn", "export-md", "export-json"]) $(id).hidden = true;
+    for (const id of ["followup-btn", "export-md", "export-json"]) $(id).hidden = true;
     showCommand(true);
   }
 
@@ -101,7 +101,7 @@
 
     $("investigation").hidden = false;
     $("meta-row").hidden = false;
-    for (const id of ["followup-btn", "replay-btn", "export-md", "export-json"]) $(id).hidden = false;
+    for (const id of ["followup-btn", "export-md", "export-json"]) $(id).hidden = false;
     showCommand(false);
     $("question").value = run.question;
 
@@ -119,7 +119,6 @@
 
     renderStrip(run, periods, two);
     renderBridge(two);
-    renderStacks(run);
     renderBreakdown(report, two);
     renderFacts(report);
     renderEvidence(run);
@@ -142,15 +141,7 @@
         <div class="kpi-caption">${esc(cur.label)}${prev ? ` · ${esc(short(prev.label))} ${usd(prev[key])}` : ""}</div>
       </div>`;
     };
-    const failed = run.attempts.filter((a) => a.status !== "ok").length;
-    const passed = run.checks.filter((c) => c.passed).length;
-    $("kpis").innerHTML = money("Gross sales", "gross_cents", false) + money("Refunds", "refunds_cents", true) + money("Net sales", "net_cents", false)
-      + `<div class="kpi"><div class="kpi-label">Queries</div>
-          <div class="kpi-pair"><span class="kpi-value">${run.attempts.length}</span><span class="kpi-of">of ${run.max_attempts}</span></div>
-          <div class="kpi-caption">${failed ? `${failed} failed or rejected` : "all ran cleanly"}</div></div>`
-      + `<div class="kpi"><div class="kpi-label">Checks</div>
-          <div class="kpi-pair"><span class="kpi-value">${passed}</span><span class="kpi-of">of ${run.checks.length}</span></div>
-          <div class="kpi-caption">${passed === run.checks.length ? "figures match the queries" : "some figures need review"}</div></div>`;
+    $("kpis").innerHTML = money("Gross sales", "gross_cents", false) + money("Refunds", "refunds_cents", true) + money("Net sales", "net_cents", false);
   }
 
   function renderBridge(two) {
@@ -197,33 +188,11 @@
     $("bridge").innerHTML = svg + `</svg><p class="footnote">Change in net = change in gross − change in refunds: ${signed(d.gross)} − ${usd(d.refunds)} = ${signed(d.net)}.${lo > 0 ? ` The axis starts at ${usd(lo)} so the changes stay visible.` : ""}</p>`;
   }
 
-  function stack(barId, legendId, parts) {
-    const total = parts.reduce((t, p) => t + p.n, 0) || 1;
-    $(barId).innerHTML = parts.filter((p) => p.n).map((p) => `<span class="${p.cls}" style="flex:${p.n / total}" title="${esc(p.label)}: ${p.n}"></span>`).join("");
-    $(legendId).innerHTML = parts.filter((p) => p.n || p.always).map((p) => `<span><i class="${p.cls}"></i>${esc(p.label)} <b>${p.n}</b></span>`).join("");
-  }
-
-  function renderStacks(run) {
-    const passed = run.checks.filter((c) => c.passed).length;
-    $("checks-count").textContent = `${passed} of ${run.checks.length} passed`;
-    stack("checks-bar", "checks-legend", [
-      { cls: "ok", label: "Passed", n: passed, always: true },
-      { cls: "bad", label: "Failed", n: run.checks.length - passed, always: true },
-    ]);
-    const by = (s) => run.attempts.filter((a) => a.status === s).length;
-    $("queries-count").textContent = `${run.attempts.length} of ${run.max_attempts} attempts`;
-    stack("queries-bar", "queries-legend", [
-      { cls: "ok", label: "Ran", n: by("ok"), always: true },
-      { cls: "warn", label: "Error", n: by("error"), always: true },
-      { cls: "bad", label: "Rejected", n: by("rejected"), always: true },
-      { cls: "unused", label: "Unused", n: Math.max(0, run.max_attempts - run.attempts.length), always: true },
-    ]);
-  }
-
   function renderBreakdown(report, two) {
     const bd = report && report.breakdown;
     const show = bd && bd.rows.length && two;
     $("breakdown-section").hidden = !show;
+    $("exact-card").hidden = !show;
     if (!show) return;
     const [a, b] = two;
     const groups = [...new Set(bd.rows.map((r) => r.group))];
@@ -236,12 +205,13 @@
     const totalChange = b.net_cents - a.net_cents;
     const moved = rows.reduce((t, r) => t + Math.abs(r.dN), 0) || 1;
 
-    $("segment-tag").innerHTML = `by ${esc(bd.dimension)} · ${esc(short(a.label))} → ${esc(short(b.label))} ${src(bd.source_query)}`;
+    $("segment-tag").innerHTML = `by ${esc(bd.dimension)} ${src(bd.source_query)}`;
+    $("exact-title").textContent = `Exact figures by ${bd.dimension}, ${short(a.label)} to ${short(b.label)}`;
     $("segment-title").textContent = rows[0].dN < 0 && totalChange < 0
       ? `${cap(rows[0].group)} accounts for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop`
       : `Net sales change by ${bd.dimension}`;
     $("map").innerHTML = rows.map((r) => `
-      <div class="tile" style="flex:${Math.max(Math.abs(r.dN) / moved, 0.08)}">
+      <div class="tile" style="flex:${Math.max(Math.abs(r.dN) / moved, 0.15)}">
         <div class="tile-head"><span class="tile-name">${esc(cap(r.group))}</span><span class="tile-share">${Math.round(Math.abs(r.dN) / moved * 100)}% OF CHANGE</span></div>
         <div class="tile-sub">net ${usd(r.netA)} → ${usd(r.netB)}</div>
         <div class="tile-net">${signed(r.dN)}</div>
@@ -336,7 +306,7 @@
   });
   // In-page links scroll without touching the hash, which holds the open run.
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("a.src, .nav a");
+    const a = e.target.closest("a.src");
     if (!a) return;
     e.preventDefault();
     const el = document.querySelector(a.getAttribute("href"));
