@@ -44,11 +44,15 @@
     $("command").hidden = !open;
     $("followup-btn").classList.toggle("on", followMode);
     $("chips").hidden = followMode;
-    $("ask-submit").textContent = followMode ? "Follow up" : "Ask";
+    $("ask-submit").classList.toggle("icon-submit", followMode);
+    $("ask-submit").setAttribute("aria-label", followMode ? "Send follow-up" : "Ask");
+    $("ask-submit").innerHTML = followMode
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v7a3 3 0 0 1-3 3H6"/><path d="M10 11l-4 4 4 4"/></svg>'
+      : "Ask";
     $("question").placeholder = followMode ? "" : EXAMPLES[0];
+    if (open) $("question").value = followMode ? "" : (current ? current.question : "");
     rotateSuggestions();
     if (open) {
-      $("question").value = followMode ? "" : (current ? current.question : "");
       $("question").focus();
     }
   }
@@ -363,13 +367,18 @@
   ];
   let suggestAt = 0, suggestTimer = null;
   function rotateSuggestions() {
-    clearInterval(suggestTimer);
+    clearTimeout(suggestTimer);
     const box = $("suggest"), show = () => followMode && !$("command").hidden && !$("question").value;
     box.hidden = !show();
     if (!followMode) return;
     $("suggest-text").textContent = FOLLOW_UPS[suggestAt % FOLLOW_UPS.length];
-    suggestTimer = setInterval(() => {
-      if (!show()) { box.hidden = true; return; }
+    // Each suggestion stays long enough to read: a base pause plus time per character.
+    const dwell = (text) => 1600 + text.length * 60;
+    const next = () => {
+      suggestTimer = setTimeout(step, dwell($("suggest-text").textContent));
+    };
+    const step = () => {
+      if (!show()) { box.hidden = true; next(); return; }
       box.hidden = false;
       const t = $("suggest-text");
       t.classList.add("out");
@@ -378,8 +387,10 @@
         t.textContent = FOLLOW_UPS[suggestAt % FOLLOW_UPS.length];
         t.classList.remove("out"); t.classList.add("in");
         requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove("in")));
+        next();
       }, 180);
-    }, 1800);
+    };
+    next();
   }
   $("question").addEventListener("input", () => { $("suggest").hidden = !followMode || !!$("question").value; });
   $("question").addEventListener("keydown", (e) => {

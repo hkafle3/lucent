@@ -480,3 +480,5 @@ details.evidence[open] > summary { margin-bottom: 0; }
 details.evidence > :not(summary) { margin-left: 22px; margin-right: 22px; }
 details.evidence[open] { padding-bottom: 8px; }
 .fold > summary, details.evidence > summary { box-sizing: border-box; height: 56px; padding-top: 0; padding-bottom: 0; }
+.icon-submit { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.icon-submit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
