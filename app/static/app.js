@@ -184,9 +184,7 @@
     const plain = report ? report.headline.replace(/\s*\([^)]*\)/g, "") : "No report was produced.";
     const headline = esc(plain);
     $("headline").classList.remove("long"); // every answer at the same size
-    // Colour only the key change: red when it went down, green when it went up.
-    const finalHtml = headline.replace(/(fell|dropped|declined|decreased|rose|grew|increased)\s+\$[\d,]+(?:\.\d{2})?/i,
-      (m, verb) => `<span class="accent ${/fell|dropped|declined|decreased/i.test(verb) ? "down" : "up"}">${m}</span>`);
+    const finalHtml = markHeadline(headline);
     typeHeadline(run.id, plain, finalHtml);
     $("mode-badge").textContent = run.mode;
     $("mode-badge").className = "badge " + run.mode;
@@ -221,6 +219,22 @@
     $("export-csv").href = `/api/runs/${run.id}/export.csv`;
   }
 
+  // Colour the one part of the answer that matters most: red when it went down, green when it
+  // went up, blue when the answer is neither (such as "None").
+  const DOWN = /\b(fell|fall|falling|dropped|drop|declined|decline|decreased|lower|lost|less)\b/i;
+  const UP = /\b(rose|rise|rising|grew|growth|increased|increase|higher|gained|more)\b/i;
+  function markHeadline(html) {
+    const wrap = (i, len, kind) => html.slice(0, i) + `<span class="accent ${kind}">${html.slice(i, i + len)}</span>` + html.slice(i + len);
+    const tone = (clause) => (DOWN.test(clause) ? "down" : UP.test(clause) ? "up" : "key");
+    let m = html.match(/\b(fell|dropped|declined|decreased|rose|grew|increased)\s+\$[\d,]+(?:\.\d{2})?/i);
+    if (m) return wrap(m.index, m[0].length, DOWN.test(m[1]) ? "down" : "up");
+    m = html.match(/^([^:,;.]{1,30}):/);           // a direct answer first: "None:", "Yes:"
+    if (m) return wrap(0, m[1].length, tone(m[1]));
+    m = html.match(/\$[\d,]+(?:\.\d{2})?|\b(?!(?:19|20)\d\d\b)\d[\d,]*(?:\.\d+)?%?/);
+    if (m) return wrap(m.index, m[0].length, tone(html.split(/[;]/)[0]));
+    return html;
+  }
+
   const SALES = /\b(sales|net|gross|refunds?|revenue)\b/i;
   function aboutSales(run) {
     if (SALES.test(run.question)) return true;
@@ -237,9 +251,32 @@
     box.hidden = !q;
     if (!q) { box.innerHTML = ""; return; }
     const label = (c) => cap(c.replace(/_cents$/, "").replace(/_/g, " "));
-    box.innerHTML = q.rows.length === 1
-      ? `<div class="answer-figures">${q.columns.map((c, i) => `<div class="kpi"><div class="kpi-label">${esc(label(c))}${src(q.id)}</div><div class="kpi-pair"><span class="kpi-value">${cell(c, q.rows[0][i])}</span></div></div>`).join("")}</div>`
-      : `<div class="answer-head"><span class="kpi-label">${esc(cap(q.purpose))}${src(q.id)}</span></div><div class="table-wrap"><table><thead><tr>${q.columns.map((c) => `<th>${esc(label(c))}</th>`).join("")}</tr></thead><tbody>${q.rows.map((r) => `<tr>${r.map((v, i) => `<td>${cell(q.columns[i], v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    // Bars come straight from that result: one row gives a bar per figure; several rows give a bar
+    // per row, labelled by its first text column and sized by its first number column.
+    let bars = [];
+    if (q.rows.length === 1) bars = q.columns.map((c, i) => [label(c), q.rows[0][i], c]).filter((b) => typeof b[1] === "number");
+    else {
+      const t = q.columns.findIndex((c, i) => typeof q.rows[0][i] !== "number");
+      const n = q.columns.findIndex((c, i) => typeof q.rows[0][i] === "number");
+      if (n >= 0) bars = q.rows.slice(0, 12).map((r) => [t >= 0 ? String(r[t]) : "", r[n], q.columns[n]]);
+    }
+    box.innerHTML = `<div class="answer-head"><span class="kpi-label">${esc(cap(q.purpose))}${src(q.id)}</span></div>`
+      + (bars.length ? `<div class="bridge answer-chart">${simpleBars(bars)}</div>` : "");
+  }
+  function simpleBars(bars) {
+    const bw = 64, gap = 36, H = 240, top = 28, bottom = 44;
+    const W = Math.max(320, bars.length * (bw + gap) + gap);
+    const max = Math.max(...bars.map((b) => b[1]), 1);
+    const y = (v) => top + (H - top - bottom) * (1 - v / max);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(bars.map((b) => `${b[0]}: ${b[1]}`).join(", "))}">`;
+    svg += `<line x1="0" x2="${W}" y1="${H - bottom}" y2="${H - bottom}" stroke="var(--border)"/>`;
+    bars.forEach(([name, v, col], i) => {
+      const x = gap + i * (bw + gap), h = Math.max(H - bottom - y(v), v ? 2 : 0);
+      svg += `<rect x="${x}" y="${H - bottom - h}" width="${bw}" height="${h}" rx="8" fill="var(--sky)"/>`;
+      svg += `<text class="val" x="${x + bw / 2}" y="${H - bottom - h - 8}" text-anchor="middle">${/_cents$/.test(col) ? usd(v) : esc(String(v))}</text>`;
+      svg += `<text class="cap" x="${x + bw / 2}" y="${H - bottom + 20}" text-anchor="middle">${esc(name.length > 16 ? name.slice(0, 15) + "…" : name)}</text>`;
+    });
+    return svg + "</svg>";
   }
 
   function renderStrip(run, periods, two) {

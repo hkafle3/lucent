@@ -511,3 +511,9 @@ details.evidence[open] { padding-bottom: 8px; }
 .answer-data { padding: 30px 0 10px; }
 .answer-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 32px; }
 .answer-head { margin-bottom: 10px; }
+.title .accent.key { color: var(--accent); }
+.answer-chart { margin-top: 36px; }
+.answer-chart svg { max-width: 640px; }
+[hidden] { display: none !important; }
+.answer-head { text-align: center; }
+.answer-chart { margin-top: 20px; }
