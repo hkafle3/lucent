@@ -307,7 +307,6 @@ pre.sql {
   .main { padding: 24px 20px 64px; }
   .title { font-size: 30px; }
   .title.long { font-size: 24px; }
-  .month-pick { display: grid; }
   .month { padding: 9px 2px; font-size: 13px; white-space: nowrap; min-width: 0; }
   .menu-list { left: auto; right: 0; max-width: calc(100vw - 48px); }
   .fold-hint { white-space: nowrap; }
@@ -336,7 +335,7 @@ pre.sql {
 }
 .rail-new:hover { background: #262C38; }
 
-/* Monthly report */
+/* Sidebar links */
 .rail-link {
   display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 4px; border-radius: 10px;
   color: var(--ink); text-decoration: none; font-weight: 500;
@@ -345,10 +344,6 @@ pre.sql {
 .rail-link:hover, .rail-link.active { background: var(--accent-soft); }
 .lede { margin: 8px 0 0; }
 #r-note { margin-top: 14px; }
-.rule-test { flex-basis: 100%; }
-.month-field { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex-basis: 100%; }
-.field-label { font-size: 13px; color: var(--muted); }
-.month-pick { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 100%; }
 .month {
   font: inherit; font-size: 14px; padding: 9px 16px; cursor: pointer; color: var(--ink);
   background: var(--surface); border: 1px solid var(--border); margin-left: -1px;
@@ -358,37 +353,21 @@ pre.sql {
 .month:last-child { border-radius: 0 10px 10px 0; }
 .month:hover { background: rgba(155, 199, 253, .18); }
 .month.in { background: rgba(155, 199, 253, .35); border-color: var(--sky); position: relative; z-index: 1; }
-.month.start, .month.end { background: var(--sky); color: #12345F; font-weight: 600; }
-.month.pending { outline: 2px solid var(--accent); outline-offset: -2px; }
+.month.start { background: var(--sky); color: #12345F; font-weight: 600; }
 .month:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 2; position: relative; }
 .seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 8px; max-width: 100%; }
-.seg .tag { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-left: 4px; }
 .pick-hint { font-size: 12px; color: var(--soft); }
-.rule-test .report-controls { margin-top: 12px; }
-.coverage { font-size: 12px; margin: 14px 0 0; }
-.report-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 24px; }
-.report-controls label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
-.report-controls select {
-  font: 400 14px var(--sans); color: var(--ink); padding: 8px 10px; border: 1px solid var(--border);
-  border-radius: 10px; background: var(--surface);
-}
 .source-name { font-size: 18px; font-weight: 500; margin: 10px 0 4px; }
 .rules { margin: 16px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; line-height: 1.6; max-width: 72ch; }
 .rules li::marker { color: var(--accent); font-weight: 600; }
-td .was { display: block; font-size: 11px; color: var(--muted); }
-td.changed { color: var(--down); }
 td.wrap, th.wrap { white-space: normal; text-align: left; min-width: 160px; }
-tr.month-total td { font-weight: 500; border-bottom: 1px solid var(--border); }
 
 /* A table wider than its box gets a shadow on the right edge, a cue that it scrolls sideways */
 .table-wrap.more { box-shadow: inset -18px 0 14px -14px rgba(16, 20, 28, .22); }
 .seg .month { white-space: normal; text-align: center; }
 
-/* Monthly report and Data and rules sit at the foot of the sidebar, under the saved list */
+/* Data and rules sits at the foot of the sidebar, under the saved list */
 .rail-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
-.tog { font: inherit; font-size: 16px; line-height: 1; width: 22px; padding: 0; margin-right: 8px; border: 0; background: none; color: var(--accent); cursor: pointer; }
-tr.month-row td { font-weight: 500; }
-tr.seg-row td { color: var(--muted); }
 
 /* Headline typing on first open */
 .caret { display: inline-block; width: 3px; height: .9em; margin-left: 3px; vertical-align: -0.08em; background: var(--accent); animation: blink 1s steps(1) infinite; }
@@ -408,8 +387,6 @@ tr.seg-row td { color: var(--muted); }
 .tip span:nth-of-type(even) { text-align: right; font-variant-numeric: tabular-nums; }
 .tip .r { color: #FEB7C8; }
 .bridge g.bar { cursor: default; }
-.tog-cell { width: 32px; text-align: right; }
-.tog-cell .tog { margin: 0; }
 
 /* No divider between the figures and the chart */
 .strip { border-bottom: 0 !important; }
@@ -433,9 +410,6 @@ tr.seg-row td { color: var(--muted); }
 .rail-row:hover .rail-actions [data-del] { opacity: 1; }
 .rail-act svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .rail-group.first { padding-top: 4px; }
-
-.below-table { margin-top: 8px; }
-.below-table .rule-test { margin-top: 12px; }
 
 /* How we got this: folded to its title and query bar, + on the right */
 details.evidence > summary { list-style: none; cursor: pointer; align-items: center; margin-bottom: 0; }
@@ -471,9 +445,6 @@ details.evidence[open] { padding-bottom: 8px; }
 .icon-submit { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .icon-submit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .main { padding-bottom: 48px; }
-.below-table .rule-test { margin-top: 28px; }
-.rule-test .fold-body > p { margin-top: 0; }
-.below-table .coverage { margin-top: 16px; }
 
 /* Round 6: a pinch tighter */
 .main { padding-top: 40px; }
@@ -483,17 +454,13 @@ details.evidence[open] { padding-bottom: 8px; }
 .story { padding: 30px 0 34px; }
 .fold, .card { margin-top: 22px; }
 .fold-body .inline-fold { margin-top: 14px; padding: 14px 0 4px; }
-.below-table .coverage { margin-left: 23px; }
 #data-view .card { border: 0; background: none; padding: 0; margin-top: 36px; border-radius: 0; box-shadow: none; }
 #data-view li, #data-view .rules li, #data-view .checks li, #data-view .facts li { border: 0; }
 #run-head .toolbar { margin: 0 0 6px; }
-.rule-test .fold-body .report-controls { margin-top: 0; }
 .asked { margin: 0; font-size: 15px; color: var(--muted); white-space: pre-wrap; }
 #top.intro #run-head > #asked { opacity: 1; }
 #data-view .rules, #data-view .facts { max-width: none; }
 #run-head .title { max-width: none; }
-.below-table .coverage { margin: 12px 0 0; }
-.below-table .rule-test { margin-top: 22px; }
 #run-head .toolbar { align-items: center; }
 #run-head .toolbar .meta-row { margin-left: 4px; }
 .answer-data { padding: 30px 0 10px; }

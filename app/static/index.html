@@ -24,50 +24,12 @@
       <nav class="rail-list" id="rail-list" aria-label="Saved investigations"></nav>
       </details>
       <div class="rail-foot">
-        <a class="rail-link" id="report-link" href="#report"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13v-7"/></svg>Monthly report</a>
         <a class="rail-link" id="data-link" href="#data"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Data and rules</a>
       </div>
     </aside>
 
     <main class="main" id="top">
       <div class="splash" id="splash" hidden><p class="splash-text"><span id="splash-text"></span><span class="caret" aria-hidden="true"></span></p></div>
-      <section id="report-view" hidden>
-        <header class="page-head bare">
-          <h1 class="title">Monthly report</h1>
-        </header>
-        <form class="report-controls" id="report-form">
-          <div class="month-field">
-            <div class="month-pick" id="r-months" role="group" aria-label="Months to show"></div>
-          </div>
-          <select id="r-first" hidden></select><select id="r-last" hidden></select>
-        </form>
-        <p class="stop-note" id="r-note" hidden></p>
-        <div class="card"><div class="table-wrap" id="r-table"></div></div>
-        <div class="below-table">
-          <p class="muted coverage" id="r-coverage"></p>
-          <details class="fold rule-test" id="rule-test">
-            <summary>Test a different rule</summary>
-            <div class="fold-body">
-            <div class="report-controls">
-              <label>Refunds count in
-                <select id="r-refunds-by" class="seg-source" hidden>
-                  <option value="refund_date">the month issued (company rule)</option>
-                  <option value="order_date">the month of the original order</option>
-                </select></label>
-              <label>Gross sales
-                <select id="r-gross" class="seg-source" hidden>
-                  <option value="separate">orders summed on their own (company rule)</option>
-                  <option value="joined">orders joined to refunds first (common mistake)</option>
-                </select></label>
-            </div>
-            </div>
-          </details>
-        </div>
-        <details class="fold">
-          <summary><span>SQL and raw result</span><span class="fold-hint">Show</span></summary>
-          <div class="fold-body"><pre class="sql" id="r-sql"></pre><div class="table-wrap" id="r-raw"></div></div>
-        </details>
-      </section>
 
       <section id="data-view" hidden>
         <header class="page-head bare">
