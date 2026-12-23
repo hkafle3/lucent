@@ -33,7 +33,7 @@ All of these are at their normal paths and in Git history, so earlier versions c
 **User-level configuration:** checked by the candidate in the Claude Code desktop settings. Nothing was copied, since none of it holds exercise rules.
 - Permission mode auto in the cloud session. Bypass permissions mode off. Local sandbox off.
 - Remote Control on, with the Desktop folder (which holds this project) shared, so the cloud session could run commands on the Mac. Cloud sessions are allowed to use the computer.
-- A cloud environment named `provectus-data-investigator` with limited network access. Its one added host, `ocor.ai`, let the session read the slide design guide the candidate chose.
+- A cloud environment named `lucent` with limited network access. Its one added host, `ocor.ai`, let the session read the slide design guide the candidate chose.
 - Personal instructions hold general preferences on how Claude should respond, not exercise rules, so they are not copied.
 - Claude Code memory was on. One note was saved during the exercise, that the candidate wants simplicity in the UI and docs, with a short document first and the detail in a separate file. That shaped the short README with `docs/details.md` beside it.
 - Personal connectors on the account (Gmail, Google Drive, Docs, Sheets, Slides) were available but **not used**.

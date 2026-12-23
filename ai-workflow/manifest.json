@@ -62,7 +62,7 @@
         "ai-workflow/.env.example",
         "ai-workflow/claude-settings.local.json"
       ],
-      "notes": "Variable names only. Project-level Claude Code permissions: a copy of .claude/settings.local.json is saved as ai-workflow/claude-settings.local.json. It lists the commands Claude Code could run without asking and holds no secrets. The original is excluded from Git on the candidate's machine, as Claude Code's local settings usually are. User-level settings, checked by the candidate: auto permission mode in the cloud session, bypass mode off, local sandbox off, Remote Control on for the Desktop folder, cloud environment provectus-data-investigator with limited network access plus ocor.ai. Not copied, since they hold no exercise rules. User-level hooks: none applied to this project, checked by the candidate."
+      "notes": "Variable names only. Project-level Claude Code permissions: a copy of .claude/settings.local.json is saved as ai-workflow/claude-settings.local.json. It lists the commands Claude Code could run without asking and holds no secrets. The original is excluded from Git on the candidate's machine, as Claude Code's local settings usually are. User-level settings, checked by the candidate: auto permission mode in the cloud session, bypass mode off, local sandbox off, Remote Control on for the Desktop folder, cloud environment lucent with limited network access plus ocor.ai. Not copied, since they hold no exercise rules. User-level hooks: none applied to this project, checked by the candidate."
     }
   },
   "configuration_records": [
