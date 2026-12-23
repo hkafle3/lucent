@@ -376,3 +376,6 @@ tr.month-total td { font-weight: 500; border-bottom: 1px solid var(--border); }
 /* A table wider than its box gets a shadow on the right edge, a cue that it scrolls sideways */
 .table-wrap.more { box-shadow: inset -18px 0 14px -14px rgba(16, 20, 28, .22); }
 .seg .month { white-space: normal; text-align: center; }
+
+/* Monthly report and Data and rules sit at the foot of the sidebar, under the saved list */
+.rail-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
