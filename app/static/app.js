@@ -226,15 +226,74 @@
   const DOWN = /\b(fell|fall|falling|dropped|drop|declined|decline|decreased|lower|lost|less)\b/i;
   const UP = /\b(rose|rise|rising|grew|growth|increased|increase|higher|gained|more)\b/i;
   function markHeadline(html) {
-    const wrap = (i, len, kind) => html.slice(0, i) + `<span class="accent ${kind}">${html.slice(i, i + len)}</span>` + html.slice(i + len);
-    const tone = (clause) => (DOWN.test(clause) ? "down" : UP.test(clause) ? "up" : "key");
-    let m = html.match(/\b(fell|dropped|declined|decreased|rose|grew|increased)\s+\$[\d,]+(?:\.\d{2})?/i);
-    if (m) return wrap(m.index, m[0].length, DOWN.test(m[1]) ? "down" : "up");
-    m = html.match(/^([^:,;.]{1,30}):/);           // a direct answer first: "None:", "Yes:"
-    if (m) return wrap(0, m[1].length, tone(m[1]));
-    m = html.match(/\$[\d,]+(?:\.\d{2})?|\b(?!(?:19|20)\d\d\b)\d[\d,]*(?:\.\d+)?%?/);
-    if (m) return wrap(m.index, m[0].length, tone(html.split(/[;]/)[0]));
-    return html;
+    const AMT = "\\$[\\d,]+(?:\\.\\d{2})?";
+    const marks = [];
+    const tone = (txt, before) => {
+      const d = DOWN.test(txt) ? -1 : UP.test(txt) ? 1 : 0;
+      return d === 0 ? null : (d < 0) !== /refund/i.test(before) ? "down" : "up";  // more refunds is bad news
+    };
+    // A direct answer first ("None:", "Yes:") is the key word.
+    const lead = html.match(/^([^:,;.$]{1,30}):/);
+    if (lead) marks.push([0, lead[1].length, tone(lead[1], "") || "key"]);
+    // Each clause: every "fell $X" / "rose only $X" gets its colour; otherwise its first amount takes
+    // the clause's direction (or the sentence's). "from $X to $Y" details stay plain.
+    let sentence = null, at = 0;
+    for (const clause of html.split(/(?<=[,;])/)) {
+      const verbs = [...clause.matchAll(new RegExp(`\\b(fell|dropped|declined|decreased|rose|grew|increased)\\s+(?:only\\s+|by\\s+)?${AMT}`, "gi"))];
+      let from = 0;
+      for (const v of verbs) {
+        const k = tone(v[1], clause.slice(from, v.index));   // only the words for this figure
+        marks.push([at + v.index, v[0].length, k]); sentence = sentence || k;
+        from = v.index + v[0].length;
+      }
+      if (!verbs.length && !/\bfrom\s+\$[\d,.]+.*?\bto\s+\$/.test(clause)) {
+        const m = clause.match(new RegExp(AMT));
+        const k = tone(clause, clause) || sentence;
+        if (m && k) { marks.push([at + m.index, m[0].length, k]); sentence = sentence || k; }
+      }
+      at += clause.length;
+    }
+    if (!marks.length) {
+      const m = html.match(new RegExp(AMT));
+      if (m) marks.push([m.index, m[0].length, "key"]);
+    }
+    return marks.sort((x, y) => y[0] - x[0]).reduce((h, [i, n, k]) =>
+      h.slice(0, i) + `<span class="accent ${k}">${h.slice(i, i + n)}</span>` + h.slice(i + n), html);
+  }
+
+  // ---------- chart formats ----------
+  // Every chart can be shown as bars, a pie or a table. The choice is remembered in this browser
+  // and applies to every investigation. Bars, faint until pointed at, are the default.
+  let VIEW = localStorage.getItem("lucent-view") || "bars";
+  const PALETTE = ["var(--sky)", "var(--pink)", "var(--peach)", "var(--butter)", "#C9B6F2", "#A8E0C8"];
+  const viewSwitch = () => `<div class="view-switch" role="group" aria-label="Chart format">${["bars", "pie", "table"].map((v) =>
+    `<button type="button" data-view="${v}" class="${v === VIEW ? "on" : ""}" aria-pressed="${v === VIEW}">${cap(v)}</button>`).join("")}</div>`;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-view]");
+    if (!b || b.dataset.view === VIEW || !current) return;
+    VIEW = b.dataset.view; localStorage.setItem("lucent-view", VIEW);
+    const open = [...document.querySelectorAll("#investigation details[open]")].map((d) => d.id).filter(Boolean);
+    render(current);
+    open.forEach((id) => { if ($(id)) $(id).open = true; });
+  });
+  // A ring of slices. A slice is faint until it is the one picked; pass -1 to show them all.
+  function donut(slices, sel) {
+    const total = slices.reduce((t, x) => t + Math.max(x.v, 0), 0) || 1, r = 80, C = 2 * Math.PI * r;
+    let off = 0;
+    return `<svg class="donut" viewBox="0 0 220 220" role="img" aria-label="${esc(slices.map((x) => x.name).join(", "))}">
+      <circle cx="110" cy="110" r="${r}" fill="none" stroke="var(--rule)" stroke-width="34"/>
+      ${slices.map((x, i) => { const len = (Math.max(x.v, 0) / total) * C, html = `<circle class="arc ${sel < 0 || i === sel ? "on" : ""}" data-i="${x.i ?? i}" cx="110" cy="110" r="${r}" fill="none"
+        stroke="${x.color}" stroke-width="34" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 110 110)"/>`; off += len; return html; }).join("")}
+    </svg>`;
+  }
+  const chips = (names, sel) => `<div class="chips">${names.map((n, i) => `<button type="button" class="chip ${i === sel ? "on" : ""}" data-i="${i}">${n}</button>`).join("")}</div>`;
+  // Pointing at any part with data-i shows it; clicking keeps it; leaving goes back to the kept one.
+  function pickable(box, first, show) {
+    let sel = first;
+    box.onmouseover = (e) => { const x = e.target.closest("[data-i]"); if (x) show(+x.dataset.i); };
+    box.onmouseleave = () => show(sel);
+    box.onclick = (e) => { const x = e.target.closest("[data-i]"); if (x) { sel = +x.dataset.i; show(sel); } };
+    show(sel);
   }
 
   const SALES = /\b(sales|net|gross|refunds?|revenue)\b/i;
@@ -281,26 +340,32 @@
     const fmt = (it) => (/_cents$/.test(it.col) ? usd(it.v) : esc(it.v.toLocaleString()));
     const draw = () => {
       const max = Math.max(...list.map((it) => it.v), 1);
-      box.innerHTML = `<div class="ichart">
+      if (VIEW === "table") {
+        box.innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="table-wrap"><table><thead><tr>${q.columns.map((c) => `<th>${esc(nice(c))}</th>`).join("")}</tr></thead>
+          <tbody>${q.rows.map((r) => `<tr>${r.map((v, i) => `<td>${cell(q.columns[i], v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="footnote">Source ${src(q.id)}</p>`;
+        box.onmouseover = box.onmouseleave = box.onclick = null;
+        return;
+      }
+      box.innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="ichart">
         <div class="pick"><span class="pick-name" id="pick-name"></span><span class="pick-val" id="pick-val"></span>${src(q.id)}</div>
         ${!one && nums.length > 1 ? `<div class="seg ichart-measure">${nums.map((i) => `<button type="button" data-m="${i}" class="month ${i === measure ? "start" : ""}">${esc(nice(q.columns[i]))}</button>`).join("")}</div>` : ""}
-        <div class="ibars">${list.map((it, k) => `<button type="button" class="ibar" data-i="${k}" title="${esc(it.name)}: ${fmt(it)}">
+        ${VIEW === "pie"
+          ? `<div class="pie-wrap" id="pie-slot"></div>${chips(list.map((it) => esc(it.name)), sel)}`
+          : `<div class="ibars">${list.map((it, k) => `<button type="button" class="ibar" data-i="${k}" title="${esc(it.name)}: ${fmt(it)}">
           <span class="ibar-track"><span class="ibar-fill" style="--h:${(it.v / max) * 100}%"></span></span>
-          <span class="ibar-name">${esc(it.name)}</span></button>`).join("")}</div></div>`;
-      show(sel);
+          <span class="ibar-name">${esc(it.name)}</span></button>`).join("")}</div>`}</div>`;
+      pickable(box, sel, (k) => { show(k); });
     };
     const show = (k) => {
-      box.querySelectorAll(".ibar").forEach((b) => b.classList.toggle("on", +b.dataset.i === k));
+      box.querySelectorAll(".ibar, .chip").forEach((b) => b.classList.toggle("on", +b.dataset.i === k));
+      if ($("pie-slot")) $("pie-slot").innerHTML = donut(list.map((it, i) => ({ name: it.name, v: it.v, color: PALETTE[i % PALETTE.length] })), k);
       $("pick-name").textContent = list[k].name;
       $("pick-val").innerHTML = fmt(list[k]);
     };
-    box.onmouseover = (e) => { const b = e.target.closest(".ibar"); if (b) show(+b.dataset.i); };
-    box.onmouseleave = () => show(sel);
-    box.onclick = (e) => {
-      const b = e.target.closest(".ibar"), m = e.target.closest("[data-m]");
-      if (b) { sel = +b.dataset.i; show(sel); }
+    box.addEventListener("click", (e) => {
+      const m = e.target.closest("[data-m]");
       if (m) { measure = +m.dataset.m; list = items(); sel = best(); draw(); }
-    };
+    });
     draw();
   }
 
@@ -350,8 +415,28 @@
     } else groups = [{ name: "", bars: [a, b] }];
     const items = groups.flatMap((g) => g.bars.map((bar, k) => ({ who: g.name, cur: bar, prev: k ? g.bars[0] : null })));
     const max = Math.max(...items.map((it) => it.cur.gross_cents), 1);
+    const first = groups[0].bars.length - 1;
+    const name = (it) => esc((it.who ? it.who.replace(/ customers$/, "") + " · " : "") + short(it.cur.label));
+    if (VIEW === "table") {
+      $("bridge").innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="table-wrap"><table><thead><tr>${groups[0].name ? "<th>Group</th>" : ""}<th>Month</th><th>Gross</th><th>Refunds</th><th>Net</th></tr></thead>
+        <tbody>${items.map((it) => `<tr>${it.who ? `<td>${esc(it.who)}</td>` : ""}<td>${esc(it.cur.label)}</td><td>${usd(it.cur.gross_cents)}</td><td>${usd(it.cur.refunds_cents)}</td><td>${usd(it.cur.net_cents)}</td></tr>`).join("")}</tbody></table></div>`;
+      $("bridge").onmouseover = $("bridge").onmouseleave = $("bridge").onclick = null;
+      drawStrip(items[first].cur, items[first].prev, items[first].who);
+      return;
+    }
+    if (VIEW === "pie") {
+      // One ring for the month picked: how its gross sales split into net sales and refunds.
+      $("bridge").innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="ichart"><div class="pie-wrap" id="sales-pie"></div>${chips(items.map(name), first)}</div>
+        <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
+      pickable($("bridge"), first, (k) => {
+        $("bridge").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
+        $("sales-pie").innerHTML = donut([{ name: "Net sales", v: items[k].cur.net_cents, color: "var(--sky)" }, { name: "Refunds", v: items[k].cur.refunds_cents, color: "var(--pink)", i: k }].map((x) => ({ ...x, i: k })), -1);
+        drawStrip(items[k].cur, items[k].prev, items[k].who);
+      });
+      return;
+    }
     let n = 0;
-    $("bridge").innerHTML = `<div class="ibar-groups">${groups.map((g) => `<div class="ibar-group">
+    $("bridge").innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="ibar-groups">${groups.map((g) => `<div class="ibar-group">
         <div class="ibars">${g.bars.map((bar) => { const k = n++, gross = bar.gross_cents || 1;
           return `<button type="button" class="ibar" data-i="${k}" aria-label="${esc((g.name ? g.name + ", " : "") + bar.label)}">
             <span class="ibar-track"><span class="ibar-fill stack" style="--h:${(bar.gross_cents / max) * 100}%">
@@ -359,15 +444,10 @@
             <span class="ibar-name">${esc(short(bar.label))}</span></button>`; }).join("")}</div>
         ${g.name ? `<div class="ibar-group-name">${esc(g.name)}</div>` : ""}</div>`).join("")}</div>
       <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
-    let sel = groups[0].bars.length - 1;
-    const show = (k) => {
+    pickable($("bridge"), first, (k) => {
       $("bridge").querySelectorAll(".ibar").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
       drawStrip(items[k].cur, items[k].prev, items[k].who);
-    };
-    $("bridge").onmouseover = (e) => { const x = e.target.closest(".ibar"); if (x) show(+x.dataset.i); };
-    $("bridge").onmouseleave = () => show(sel);
-    $("bridge").onclick = (e) => { const x = e.target.closest(".ibar"); if (x) { sel = +x.dataset.i; show(sel); } };
-    show(sel);
+    });
   }
 
   function renderBreakdown(report, two) {
@@ -390,12 +470,26 @@
 
     $("segment-title").innerHTML = `By ${esc(bd.dimension)}` + (rows[0].dN < 0 && totalChange < 0
       ? ` <span class="fold-sub">· ${esc(bd.dimension === "segment" ? cap(rows[0].group) + " customers account" : cap(rows[0].group) + " accounts")} for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop</span>` : "");
-    $("map").innerHTML = rows.map((r) => `
-      <div class="tile" style="flex:${Math.max(Math.abs(r.dN) / moved, 0.15)}">
-        <div class="tile-head"><span class="tile-name">${esc(cap(r.group))}</span><span class="tile-share">${Math.round(Math.abs(r.dN) / moved * 100)}% of the ${totalChange < 0 ? "drop" : "change"}</span></div>
-        <div class="tile-net">${signed(r.dN)}</div>
-        <div class="tile-sub">refunds ${signed(r.dR)} · gross ${signed(r.dG)}</div>
-      </div>`).join("");
+    // One long bar split by each group's share of the change; pointing at a part names it above.
+    const share = (r) => Math.abs(r.dN) / moved;
+    const who = (r) => (bd.dimension === "segment" ? `${cap(r.group)} customers` : cap(r.group));
+    const word = totalChange < 0 ? "drop" : "change";
+    $("map").hidden = VIEW === "table";
+    $("segments").hidden = VIEW !== "table";
+    $("map").innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="ichart">
+        <div class="pick"><span class="pick-name" id="seg-name"></span><span class="pick-val" id="seg-val"></span><span class="pick-sub" id="seg-sub"></span></div>
+        ${VIEW === "pie" ? `<div class="pie-wrap" id="seg-pie"></div>`
+          : `<div class="share-bar">${rows.map((r, i) => `<span class="share-part" data-i="${i}" style="flex:${Math.max(share(r), 0.02)};background:${PALETTE[i % PALETTE.length]}"></span>`).join("")}</div>`}
+        ${chips(rows.map((r, i) => `<i class="dot" style="background:${PALETTE[i % PALETTE.length]}"></i>${esc(cap(r.group))} ${Math.round(share(r) * 100)}%`), 0)}
+      </div>`;
+    if (VIEW !== "table") pickable($("map"), 0, (k) => {
+      $("map").querySelectorAll(".share-part, .chip").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
+      if ($("seg-pie")) $("seg-pie").innerHTML = donut(rows.map((r, i) => ({ name: who(r), v: Math.abs(r.dN), color: PALETTE[i % PALETTE.length] })), k);
+      const r = rows[k];
+      $("seg-name").textContent = who(r);
+      $("seg-val").innerHTML = `<span class="${r.dN < 0 ? "down" : r.dN > 0 ? "up" : ""}">${signed(r.dN)}</span>`;
+      $("seg-sub").textContent = `${Math.round(share(r) * 100)}% of the ${word} · refunds ${signed(r.dR)} · gross ${signed(r.dG)}`;
+    });
 
     const tr = (r, total) => `<tr class="${total ? "total" : ""}"><td>${esc(cap(r.group))}</td><td>${usd(r.netA)}</td><td>${usd(r.netB)}</td>
       <td>${signed(r.dG)}</td><td class="${r.dR > 0 ? "down" : ""}">${signed(r.dR)}</td><td class="${r.dN < 0 ? "down" : ""}">${signed(r.dN)}</td></tr>`;
@@ -403,6 +497,7 @@
       <tbody>${rows.map((r) => tr(r)).join("")}${tr({ group: "Total", netA: sum("netA"), netB: sum("netB"), dG: sum("dG"), dR: sum("dR"), dN: sum("dN") }, true)}</tbody></table>`;
     const ok = sum("netA") === a.net_cents && sum("netB") === b.net_cents;
     $("segment-note").innerHTML = (ok ? "" : "These totals do not match the period figures above. ") + "Source " + src(bd.source_query);
+    if (VIEW === "table") $("segments").insertAdjacentHTML("afterbegin", `<div class="chart-tools">${viewSwitch()}</div>`);
   }
 
   function renderFacts(report) {

@@ -210,20 +210,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 #bridge-title { text-align: center; }
 .bridge svg { margin: 0 auto; width: 100%; max-width: 560px; height: auto; display: block; }
 .bridge text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
-.bridge .cap { font-size: 13px; fill: var(--muted); }
-.bridge .val { font-size: 16px; font-weight: 600; fill: var(--ink); }
-.bridge .val.ref { fill: #B8325A; }
-.bridge .on { fill: #12345F; }
-.bridge .cap.on { fill: #2B4F80; }
-.bridge .panel-name { font-size: 15px; font-weight: 600; fill: var(--ink); }
-.bridge .panel-delta { font-size: 13px; font-weight: 500; fill: var(--muted); }
-.bridge .panel-delta.down { fill: var(--down); }
-.bridge .sm.val { font-size: 13px; }
-.bridge .sm.cap { font-size: 11px; }
-.bridge .period.sm { font-size: 12px; fill: var(--muted); }
 .chart-key { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 12px; color: var(--muted); }
 .chart-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.bridge .period { font-size: 14px; font-weight: 500; fill: var(--ink); }
 .footnote { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
 
 .map { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
@@ -551,3 +539,33 @@ details.evidence[open] { padding-bottom: 8px; }
 .ibar-fill.stack .net { background: var(--sky); flex: 1; }
 .ibar-fill.stack { border-radius: 8px 8px 0 0; }
 #story .chart-key { margin-top: 18px; }
+
+/* Chart formats: a small switch above every chart */
+.chart-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px; gap: 2px; }
+.view-switch button { all: unset; cursor: pointer; font-size: 12px; color: var(--muted); padding: 4px 12px; border-radius: 999px; }
+.view-switch button:hover { color: var(--ink); }
+.view-switch button.on { background: var(--accent-soft); color: var(--accent); }
+.view-switch button:focus-visible { outline: 2px solid var(--accent); }
+/* Chips under pies and the share bar, the same as under bars */
+.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.chip { all: unset; cursor: pointer; font-size: 12px; color: var(--muted); padding: 4px 12px; border-radius: 12px; border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 6px; transition: background .2s var(--ease), color .2s var(--ease); }
+.chip.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip:focus-visible { outline: 2px solid var(--accent); }
+.chip .dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+/* Pie */
+.pie-wrap { width: 220px; height: 220px; }
+.donut { width: 100%; height: 100%; animation: pop .5s var(--ease) both; }
+.donut .arc { opacity: .35; cursor: pointer; transition: opacity .2s var(--ease); }
+.donut .arc.on, .donut .arc:hover { opacity: 1; }
+@keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* One long bar of shares */
+.share-bar { display: flex; width: 100%; max-width: 720px; height: 44px; border-radius: 10px; overflow: hidden; gap: 3px; transform-origin: left; animation: growx .6s var(--ease) both; }
+.share-part { opacity: .35; cursor: pointer; transition: opacity .2s var(--ease); }
+.share-part.on, .share-part:hover { opacity: 1; }
+@keyframes growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pick-sub { font-size: 13px; color: var(--muted); }
+.pick-val .down { color: var(--down); } .pick-val .up { color: var(--up); }
+#map.map { display: block; }
+@media (prefers-reduced-motion: reduce) { .donut, .share-bar { animation: none; } }
+.donut .arc { fill: none; }
