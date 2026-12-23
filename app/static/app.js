@@ -41,8 +41,9 @@
     $("command").hidden = !open;
     $("followup-btn").classList.toggle("on", followMode);
     $("chips").hidden = followMode;
-    $("question").placeholder = followMode ? "Which orders did the September refunds come from?" : EXAMPLES[0];
     $("ask-submit").textContent = followMode ? "Follow up" : "Ask";
+    $("question").placeholder = followMode ? "" : EXAMPLES[0];
+    rotateSuggestions();
     if (open) {
       $("question").value = followMode ? "" : (current ? current.question : "");
       $("question").focus();
@@ -208,7 +209,7 @@
   function drawPanels(items, a, b) {
     const one = items.length === 1;
     const cols = $("bridge").clientWidth < 520 ? 1 : Math.min(items.length, 3);
-    const PW = one ? 400 : 330, PH = one ? 320 : 300, bw = one ? 110 : 76, gap = one ? 44 : 30, top = 44, bottom = 40;
+    const PW = one ? 400 : 330, PH = one ? 290 : 300, bw = one ? 110 : 76, gap = one ? 44 : 30, top = one ? 12 : 44, bottom = 40;
     const side = (PW - 2 * bw - gap) / 2;
     const W = PW * cols, H = PH * Math.ceil(items.length / cols);
     const max = Math.max(...items.flatMap((x) => [x.pa.gross_cents, x.pb.gross_cents])) * 1.02 || 1;
@@ -218,8 +219,8 @@
       const ox = (k % cols) * PW, oy = Math.floor(k / cols) * PH;
       const base = oy + PH - bottom, y = (v) => base - (PH - top - bottom) * v / max;
       const dN = it.pb.net_cents - it.pa.net_cents;
-      svg += `<text class="panel-name" x="${ox + PW / 2}" y="${oy + 20}" text-anchor="middle">${esc(it.name)}<tspan class="panel-delta ${dN < 0 ? "down" : ""}" dx="8">${signed(dN)} net</tspan></text>
-        <line x1="${ox + 24}" x2="${ox + PW - 24}" y1="${base}" y2="${base}" stroke="rgba(16,20,28,.18)"/>`;
+      if (!one) svg += `<text class="panel-name" x="${ox + PW / 2}" y="${oy + 20}" text-anchor="middle">${esc(it.name)}<tspan class="panel-delta ${dN < 0 ? "down" : ""}" dx="8">${signed(dN)} net</tspan></text>`;
+      svg += `<line x1="${ox + 24}" x2="${ox + PW - 24}" y1="${base}" y2="${base}" stroke="rgba(16,20,28,.18)"/>`;
       [it.pa, it.pb].forEach((p, i) => {
         const x = ox + side + i * (bw + gap), yg = y(p.gross_cents), yn = y(p.net_cents), id = `bar-${k}-${i}`;
         tips.push(`<b>${esc(it.name)} · ${esc([a, b][i].label)}</b><span>Gross</span><span>${usd(p.gross_cents)}</span><span class="r">Refunds</span><span class="r">${usd(p.refunds_cents)}</span><span>Net</span><span><b>${usd(p.net_cents)}</b></span>`);
@@ -311,6 +312,44 @@
   // The first time an investigation is opened in this browser, its headline types out behind a
   // blinking cursor and the rest of the page fades in after it. Later visits show it at once.
   let typing = 0;
+  // In the follow-up box, suggested follow-ups take turns in the empty field: the old one drops
+  // and fades, the next rises into its place. Tab puts the one showing into the box.
+  const FOLLOW_UPS = [
+    "Break that down by customer segment.",
+    "Which orders did the September refunds come from?",
+    "Which customers had refunds in September?",
+    "Did the number of orders change, or the average order size?",
+    "How much of September's refunds were on August orders?",
+  ];
+  let suggestAt = 0, suggestTimer = null;
+  function rotateSuggestions() {
+    clearInterval(suggestTimer);
+    const box = $("suggest"), show = () => followMode && !$("command").hidden && !$("question").value;
+    box.hidden = !show();
+    if (!followMode) return;
+    $("suggest-text").textContent = FOLLOW_UPS[suggestAt % FOLLOW_UPS.length];
+    suggestTimer = setInterval(() => {
+      if (!show()) { box.hidden = true; return; }
+      box.hidden = false;
+      const t = $("suggest-text");
+      t.classList.add("out");
+      setTimeout(() => {
+        suggestAt++;
+        t.textContent = FOLLOW_UPS[suggestAt % FOLLOW_UPS.length];
+        t.classList.remove("out"); t.classList.add("in");
+        requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove("in")));
+      }, 260);
+    }, 3200);
+  }
+  $("question").addEventListener("input", () => { $("suggest").hidden = !followMode || !!$("question").value; });
+  $("question").addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && followMode && !$("question").value && !$("suggest").hidden) {
+      e.preventDefault();
+      $("question").value = $("suggest-text").textContent;
+      $("suggest").hidden = true;
+    }
+  });
+
   function typeHeadline(id, text, finalHtml) {
     const seen = new Set(JSON.parse(localStorage.getItem("lucent-seen") || "[]"));
     const job = ++typing;
@@ -318,14 +357,14 @@
     if (seen.has(id) || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
     localStorage.setItem("lucent-seen", JSON.stringify([...seen, id]));
     $("top").classList.add("intro");
-    const step = Math.max(1, Math.round(text.length / 90)); // about 1.5 seconds, however long the headline
+    const step = Math.max(1, Math.round(text.length / 45)); // under a second, however long the headline
     let i = 0;
     (function tick() {
       if (job !== typing) return;
       i = Math.min(text.length, i + step);
       $("headline").innerHTML = esc(text.slice(0, i)) + `<span class="caret"></span>`;
       if (i < text.length) setTimeout(tick, 16);
-      else setTimeout(() => { if (job === typing) done(); }, 450);
+      else setTimeout(() => { if (job === typing) done(); }, 200);
     })();
   }
 

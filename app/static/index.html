@@ -113,7 +113,10 @@
         </div>
         <div class="command" id="command" hidden>
           <form class="ask-row" id="ask-form">
-            <input class="ask-input" id="question" type="text" aria-label="Question" placeholder="Why did net sales drop from August to September 2026?">
+            <div class="ask-wrap">
+              <input class="ask-input" id="question" type="text" aria-label="Question" placeholder="Why did net sales drop from August to September 2026?">
+              <div class="suggest" id="suggest" aria-hidden="true"><span class="suggest-text" id="suggest-text"></span><kbd>Tab</kbd></div>
+            </div>
             <button class="btn btn-primary" type="submit" id="ask-submit">Ask</button>
           </form>
           <div class="chips" id="chips"></div>
