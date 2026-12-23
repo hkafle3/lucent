@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git fetch --no-tags origin:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git -c core.quotePath=true -c diff.relative=false diff:*)",
+      "Bash(env GIT_LITERAL_PATHSPECS=0 git -c core.quotePath=true:*)",
+      "Bash(git restore --source=:*)",
+      "Bash(git merge --ff-only:*)",
+      "Bash(curl -s localhost:8000:*)",
+      "Bash(open http://localhost:8000:*)"
+    ]
+  }
+}

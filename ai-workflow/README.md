@@ -25,11 +25,12 @@
 | `.claude/launch.json` | Preview server for the static page (port 8765). |
 | `docs/prompts/02-ui-redesign.md` | The prompt used for the dashboard restyle. |
 | `docs/design-notes.md` | The six simplicity principles the UI was cut against. |
+| `ai-workflow/claude-settings.local.json` | Copy of the project's local Claude Code permissions: the commands it could run without asking. No secrets. The original lives at `.claude/settings.local.json`, which Git ignores. |
 | `app/prompt.py` | The application's system prompt and tool schemas (this is product code, listed because it shapes model behavior). |
 
 All of these are at their normal paths and in Git history, so earlier versions can be restored with `git log -- <path>` and `git checkout <commit> -- <path>`.
 
-**User-level configuration:** not copied. Personal connectors on the account (Gmail, Google Drive, Docs, Sheets, Slides) were available but **not used** for this exercise. Other user-level skills, hooks and permission settings: **TO CONFIRM** which, if any, applied.
+**User-level configuration:** not copied. Personal connectors on the account (Gmail, Google Drive, Docs, Sheets, Slides) were available but **not used** for this exercise. Other user-level skills, hooks and permission settings: **TO CONFIRM** which, if any, applied. The project-level permissions are saved, as listed above.
 
 No hooks, subagent definitions or MCP servers were written for this project.
 

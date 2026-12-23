@@ -59,9 +59,10 @@
       "status": "used",
       "files": [
         ".env.example",
-        "ai-workflow/.env.example"
+        "ai-workflow/.env.example",
+        "ai-workflow/claude-settings.local.json"
       ],
-      "notes": "Variable names only. User-level permission settings: TO CONFIRM."
+      "notes": "Variable names only. Project-level Claude Code permissions: a copy of .claude/settings.local.json is saved as ai-workflow/claude-settings.local.json. It lists the commands Claude Code could run without asking and holds no secrets. The original is excluded from Git on the candidate's machine, as Claude Code's local settings usually are. User-level permission settings: TO CONFIRM."
     }
   },
   "configuration_records": [
@@ -134,6 +135,17 @@
       "redactions": [
         "Codex audit notes and screenshots kept on the candidate's machine"
       ]
+    },
+    {
+      "name": "Project permissions",
+      "category": "permissions_and_environment_names",
+      "purpose": "Let Claude Code fetch, compare and apply reviewed files, and check the local server, without a prompt each time.",
+      "original_path_or_scope": ".claude/settings.local.json (project, local, not tracked)",
+      "saved_path": "ai-workflow/claude-settings.local.json",
+      "version_or_commit": "as of 2026-12-22, unchanged since",
+      "used_during": "Beta testing and syncing reviewed changes onto the candidate's Mac",
+      "status": "used",
+      "redactions": []
     }
   ],
   "replay_command": ".venv/bin/python -m app.cli replay <run_id>",

@@ -42,4 +42,4 @@ Then open http://localhost:8000.
 
 ## More
 
-[`docs/details.md`](docs/details.md) covers the architecture, model settings, rules, assumptions and reference cases. [`docs/time-log.md`](docs/time-log.md) shows the time spent, and [`ai-workflow/`](ai-workflow/) records how AI was used to build it.
+[`SUBMISSION.md`](SUBMISSION.md) maps each item the brief asks for to its files. [`docs/details.md`](docs/details.md) covers the architecture, model settings, rules, assumptions and reference cases. [`docs/time-log.md`](docs/time-log.md) shows the time spent, and [`ai-workflow/`](ai-workflow/) records how AI was used to build it.
