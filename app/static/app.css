@@ -355,7 +355,7 @@ pre.sql {
 }
 .rail-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .rail-link:hover, .rail-link.active { background: var(--accent-soft); }
-.lede { margin: 8px 0 0; max-width: 60ch; }
+.lede { margin: 8px 0 0; }
 #r-note { margin-top: 14px; }
 .rule-test { flex-basis: 100%; }
 .month-field { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex-basis: 100%; }
@@ -500,3 +500,7 @@ details.evidence[open] { padding-bottom: 8px; }
 #data-view li, #data-view .rules li, #data-view .checks li, #data-view .facts li { border: 0; }
 #run-head .toolbar { margin: 0 0 6px; }
 .rule-test .fold-body .report-controls { margin-top: 0; }
+.asked { margin: 0; font-size: 15px; color: var(--muted); white-space: pre-wrap; }
+#top.intro #run-head > #asked { opacity: 1; }
+#data-view .rules, #data-view .facts { max-width: none; }
+#run-head .title { max-width: none; }

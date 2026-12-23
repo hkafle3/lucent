@@ -137,6 +137,7 @@
     $("meta-row").hidden = true;
     $("stop-note").hidden = true;
     $("headline").textContent = "Ask what changed in sales.";
+    $("asked").hidden = true;
     $("run-head").classList.add("no-rule");
     for (const id of ["followup-btn", "export-menu"]) $(id).hidden = true;
     showCommand(true);
@@ -170,6 +171,15 @@
     $("question").value = run.question;
 
     // Highlight the first money phrase of the headline, e.g. "fell $95.00".
+    // The question that was asked, above its answer. A follow-up also names the question it follows.
+    $("asked").textContent = run.question;
+    $("asked").hidden = false;
+    if (run.parent_id) {
+      const known = runs.find((r) => r.id === run.parent_id);
+      (known ? Promise.resolve(known) : api(`/api/runs/${encodeURIComponent(run.parent_id)}`)).then((parent) => {
+        if (current && current.id === run.id && parent) $("asked").textContent = `${parent.question}  →  ${run.question}`;
+      }).catch(() => {});
+    }
     // Keep the headline to the high-level change: details in brackets are left to the chart.
     const plain = report ? report.headline.replace(/\s*\([^)]*\)/g, "") : "No report was produced.";
     const headline = esc(plain);
