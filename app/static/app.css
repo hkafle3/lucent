@@ -576,3 +576,12 @@ details.evidence[open] { padding-bottom: 8px; }
 .ichart-measure.seg button { all: unset; cursor: pointer; font-size: 12px; color: var(--muted); padding: 4px 12px; border-radius: 999px; flex: none; }
 .ichart-measure.seg button:hover { color: var(--ink); }
 .ichart-measure.seg button.month.start { background: var(--accent-soft); color: var(--accent); }
+
+/* New-question page: a typed greeting in the middle, the box at the bottom.
+   The gap under the box matches the gap to its left. */
+#top.empty-page { padding-bottom: 48px; }
+#top.empty-page .splash { order: -1; flex: 1; display: flex; align-items: center; justify-content: center; }
+.splash-text { margin: 0; font-size: 40px; font-weight: 400; letter-spacing: -0.02em; color: var(--ink); text-align: center; }
+.caret { display: inline-block; width: 2px; height: 1em; margin-left: 4px; vertical-align: -0.12em; background: var(--accent); animation: blink 1.05s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }

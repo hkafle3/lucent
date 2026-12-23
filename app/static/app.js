@@ -131,6 +131,28 @@
     refreshRail();
   }
 
+  // A short greeting, typed out in the middle of the new-question page. It fits the time of day.
+  const NAME = "Hardik";
+  const GREETINGS = [
+    [5, ["Good morning, %", "Morning, %. Let's see what moved", "Fresh numbers, %?"]],
+    [12, ["Good afternoon, %", "Afternoon, %. Where did the money go?", "Let's follow the sales, %"]],
+    [17, ["Good evening, %", "Evening, %. Time to check the growth", "Wrapping up the month, %?"]],
+    [22, ["Late night numbers, %?", "Still digging, %?", "Night shift on the ledger, %"]],
+  ];
+  let greetJob = 0;
+  function typeGreeting() {
+    const h = new Date().getHours();
+    const set = (GREETINGS.slice().reverse().find(([from]) => h >= from) || GREETINGS[3])[1];
+    const text = set[Math.floor(Math.random() * set.length)].replace("%", NAME);
+    const el = $("splash-text"), run = ++greetJob;
+    $("splash").hidden = false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = text; return; }
+    el.textContent = "";
+    let i = 0;
+    const step = () => { if (run !== greetJob) return; el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 45 + Math.random() * 45); };
+    setTimeout(step, 250);
+  }
+
   function showEmpty() {
     current = null;
     $("investigation").hidden = true;
@@ -139,6 +161,7 @@
     // The new-question page is just the question box, sitting low on the page like a chat box.
     $("headline").textContent = "";
     $("top").classList.add("empty-page");
+    typeGreeting();
     $("asked").hidden = true;
     $("run-head").classList.add("no-rule");
     for (const id of ["followup-btn", "export-menu"]) $(id).hidden = true;
@@ -832,6 +855,7 @@
     const view = location.hash.startsWith("#report") ? "report" : location.hash === "#data" ? "data" : "run";
     showView(view);
     $("top").classList.remove("empty-page");
+    $("splash").hidden = true; greetJob++;
     try {
       if (view !== "run" && !runs.length) await refreshRail();
       if (view === "report") return await loadReport();
