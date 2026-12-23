@@ -506,3 +506,5 @@ details.evidence[open] { padding-bottom: 8px; }
 #run-head .title { max-width: none; }
 .below-table .coverage { margin: 12px 0 0; }
 .below-table .rule-test { margin-top: 22px; }
+#run-head .toolbar { align-items: center; }
+#run-head .toolbar .meta-row { margin-left: 4px; }

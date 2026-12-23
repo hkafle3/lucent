@@ -190,7 +190,8 @@
     typeHeadline(run.id, plain, finalHtml);
     $("mode-badge").textContent = run.mode;
     $("mode-badge").className = "badge " + run.mode;
-    $("mode-note").textContent = {
+    // The badge alone labels the run; the explanation shows on hover.
+    $("mode-badge").title = {
       LIVE: "Answered by the model, saved " + run.created_at.slice(0, 10),
       REPLAY: "Saved model responses, queries rerun on the data",
       SIMULATED: "Demo run with hand-written model responses",
