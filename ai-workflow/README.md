@@ -5,12 +5,13 @@
 ## Tools and models
 
 **Development time**
-- **Claude Code**, desktop app. Most of the work ran in a local session on the candidate's Mac. The later part ran in a Claude Code cloud session on the same GitHub repo, so the work could continue with the laptop closed. Version: **TO CONFIRM**.
+- **Claude Code**, desktop app. Most of the work ran in a local session on the candidate's Mac. The later part ran in a Claude Code cloud session on the same GitHub repo, so the work could continue with the laptop closed. Version: 2.1.296.
 - Model: the Claude model set in Claude Code (named in `docs/prompts/02-ui-redesign.md`). No temperature or output settings were changed. Exact ID: **TO CONFIRM**.
 - **prompt-master** skill: used once, to write the UI redesign prompt (`docs/prompts/02-ui-redesign.md`).
 - Browser preview: `.claude/launch.json` serves the static page so Claude Code's preview pane could show it.
 
-- **OpenAI Codex**, given access to the project folder on the candidate's Mac, as a second agent to verify the work (see "Cross-agent verification" below). Version, access mode and instructions given: **TO CONFIRM**.
+- **application-humanizer** skill: used on the README and the slide deck, to keep the wording plain.
+- **OpenAI Codex**, as a second agent to check the finished work (see "Cross-agent verification" below). Exact app version not shown. Access: workspace-write, so it could read and edit the project files. It changed none: after its run the tracked files matched the beta branch.
 
 **Inside the application** (separate from the above)
 - Anthropic Python SDK `anthropic==2.25.0`, model `claude-opus-5-6`, effort `medium`, `max_tokens` 16000, temperature left at the API default, server-side fallbacks on. Set in `app/agent.py`, overridable by the variables in `.env.example`. Every saved run records the configuration it used.
@@ -47,9 +48,30 @@ No hooks, subagent definitions or MCP servers were written for this project.
 
 **First check (Claude Code):** 15 live investigations were run on the Mac. Their figures were recomputed with separate SQL against `data/investigation.sqlite`. Screenshots covered 5 of the 15 answer pages. The pass found six display bugs and no calculation errors, and the six were fixed before the second check.
 
-**Second check (Codex):** the candidate gave Codex access to the local project folder. Instructions given and findings: **TO CONFIRM**.
+**Second check (Codex):** the candidate gave Codex the local project folder and asked it to audit the 19 saved investigations: their SQL, the business rules, charts, hover behaviour and colours, with screenshots and a verdict of FLAG or APPROVE. It returned FLAG, for presentation only. All stored checks passed and it found no wrong figures. It did not rerun the queries itself, so for the figures the separate SQL check above is still the independent one.
+
+What its four findings came to, checked against the data before any change:
+
+| Finding | Held up? | Change |
+| --- | --- | --- |
+| A question about one order showed monthly sales charts | Yes. The word "refunded" made it look like a sales question | Questions about particular orders, customers or refunds now chart those records: the $50.00 order, $30.00 refunded, $20.00 left |
+| The weekly chart's legend said Net sales and Refunds for a question about gross sales | Partly. The full bar was gross, but nothing said so | Legend now says "Full bar = gross sales" on every sales chart |
+| A no-change figure (±$0.00) showed grey, not the neutral blue | Yes | No change is blue everywhere |
+| Average order value change stated as $0.45 while the shown figures differ by $0.46 | Yes, a rounding question the rules don't cover | Recorded as an assumption in `docs/details.md`, with a test |
+
+Fixing these turned up two more: a quarter total charted as a fourth month, and a segment line that read "$110.00 of the $15.00 drop" when one segment rose and the other fell. Both fixed. `tests/test_saved_runs.py` holds the regression cases, each recomputed from the database.
 
 **Tried and dropped:** a temporary view-only public link (through localhost.run) and a GitHub Pages snapshot branch. Both were removed in the same session. Pages was never turned on.
+
+## What the AI wrote, and what the candidate did
+
+**Written by Claude Code, directed and reviewed by the candidate:** the application code in `app/` (model loop, read-only SQL tool, API, CLI, monthly report, the page), the tests in `tests/`, the extra data rows and scripts in `data/`, and the documents in `docs/`, `ai-workflow/` and the README.
+
+**Written by the model inside the app:** the answers in `runs/`. Runs marked LIVE are saved real responses, and SIMULATED runs have hand-written responses.
+
+**The candidate's part:** the requirements and their order, every design decision (what to cut, the colour rules, keeping the monthly report), screenshot reviews at each stage of beta testing, the live runs on their own account, and the choice to bring in a second agent.
+
+**Kept out of the repo:** the Codex audit notes and screenshots (`AUDIT_HANDOFF.md`, `audit-screenshots/`). They stay on the candidate's machine.
 
 ## Reproduce or replay
 

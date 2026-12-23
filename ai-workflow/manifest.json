@@ -3,7 +3,7 @@
     "development_tools_and_models": {
       "status": "used",
       "files": [],
-      "notes": "Claude Code desktop app, local session then cloud session on the same repo. Version and model ID: TO CONFIRM by candidate. No parameters changed."
+      "notes": "Claude Code desktop app 2.1.296, local session then cloud session on the same repo. Model ID: TO CONFIRM by candidate. No parameters changed. OpenAI Codex used once as a second agent to audit the finished work (workspace-write access, no files changed)."
     },
     "plugins_and_extensions": {
       "status": "not-used",
@@ -24,7 +24,7 @@
       "files": [
         "docs/prompts/02-ui-redesign.md"
       ],
-      "notes": "prompt-master skill, used once to write the UI redesign prompt. No project skills created."
+      "notes": "prompt-master skill, used once to write the UI redesign prompt. application-humanizer skill, used on the README and the slide deck. No project skills created."
     },
     "agent_instructions_and_subagents": {
       "status": "used",
@@ -120,6 +120,19 @@
       "status": "used",
       "redactions": [
         "ANTHROPIC_API_KEY value (local .env, never committed)"
+      ]
+    },
+    {
+      "name": "Cross-agent check",
+      "category": "development_tools_and_models",
+      "purpose": "A second agent from another vendor audits the saved investigations, SQL, rules and charts",
+      "original_path_or_scope": "OpenAI Codex, local project folder",
+      "saved_path": "ai-workflow/README.md#cross-agent-verification",
+      "version_or_commit": "f6dc220",
+      "used_during": "final testing",
+      "status": "used",
+      "redactions": [
+        "Codex audit notes and screenshots kept on the candidate's machine"
       ]
     }
   ],

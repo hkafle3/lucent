@@ -123,7 +123,7 @@ The rules in `data/starter/domain.md` are followed as written: gross by `order_d
 
 ## Time spent
 
-See [`docs/time-log.md`](time-log.md). It will be finalized at the end.
+430 minutes of the candidate's time, from the logged clock and the session's timestamps. The method and each stretch of work: [`docs/time-log.md`](time-log.md).
 
 ## AI use
 

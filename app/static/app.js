@@ -704,7 +704,9 @@
         <summary><span class="attempt-id">${esc(a.id)}</span><span>${esc(a.purpose)}</span><span class="muted ms">${a.row_count} ${a.row_count === 1 ? "row" : "rows"}${a.truncated ? " (cut at the limit)" : ""}</span><span class="pill ${a.status}">${a.status}</span></summary>
         <div class="attempt-body">
           <pre class="sql">${esc(a.sql)}</pre>
-          ${a.error ? `<div class="err">Error: ${esc(a.error)}</div>` : a.rows.length ? `<div class="table-wrap"><table><thead><tr>${a.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${a.rows.map((r) => `<tr>${r.map((v, i) => `<td>${cell(a.columns[i], v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${a.columns.some(isCents) ? `<p class="footnote">Amounts shown in dollars. The database stores cents; hover a figure to see them.</p>` : ""}` : `<div class="muted">No rows matched.</div>`}
+          ${a.error ? `<div class="err">Error: ${esc(a.error)}</div>` : a.rows.length ? `<div class="table-wrap"><table><thead><tr>${a.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${a.rows.map((r) => `<tr>${r.map((v, i) => `<td>${cell(a.columns[i], v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${a.columns.some((c, i) => (isCents(c) || DOLLARS.test(c)) && a.rows.some((r) => typeof r[i] === "number"))
+            ? `<p class="footnote">Amounts shown in dollars. The database stores cents; hover a figure to see them.</p>`
+            : a.rows.some((r) => r.some((v) => typeof v === "number")) ? `<p class="footnote">Figures as the query returned them. Money in this database is stored in cents.</p>` : ""}` : `<div class="muted">No rows matched.</div>`}
         </div>
       </details>`).join("") || `<p class="muted">No queries ran.</p>`;
 
