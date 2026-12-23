@@ -614,3 +614,8 @@ details.evidence[open] { padding-bottom: 8px; }
 td.changed { color: var(--accent); }
 /* The report table sits on the page like the Data and rules tables, with no box around it. */
 #report-view .card { border: 0; background: none; padding: 0; border-radius: 0; box-shadow: none; }
+
+/* The saved list scrolls inside the sidebar; the links at the foot always stay visible. */
+#saved { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(16,20,28,.15) transparent; }
+.rail-foot { flex: none; background: #F3F4F6; }
+#story .ibar-groups { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; }

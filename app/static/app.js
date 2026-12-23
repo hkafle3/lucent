@@ -9,7 +9,7 @@
   const signed = (cents) => (cents > 0 ? "+" : cents < 0 ? "−" : "±") + usd(Math.abs(cents));
   const cents = (n) => n.toLocaleString("en-US") + "¢";
   const src = (id) => `<a class="src" href="#${esc(id)}" title="Produced by query ${esc(id)}">${esc(id)}</a>`;
-  const short = (label) => String(label).split(" ")[0];
+  const short = (label) => String(label).replace(/\s+\d{4}$/, "");
   const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 
   const EXAMPLES = [
@@ -195,7 +195,11 @@
   function render(run) {
     const report = run.report;
     const periods = report ? report.periods : [];
-    const two = periods.length >= 2 ? [periods[0], periods[periods.length - 1]] : null;
+    // Periods in date order. A total that spans other listed periods (a quarter next to its months)
+    // is left out of the comparison, so the chart shows the months themselves.
+    const inside = (p, q) => p !== q && q.start <= p.start && (q.end_exclusive || "") >= (p.end_exclusive || "");
+    const seq = periods.filter((q) => periods.filter((p) => inside(p, q)).length < 2).slice().sort((x, y) => (x.start < y.start ? -1 : 1));
+    const two = seq.length >= 2 ? seq : null;
 
     $("investigation").hidden = false;
     $("meta-row").hidden = false;
@@ -286,7 +290,7 @@
       at += clause.length;
     }
     if (!marks.length) {
-      const m = html.match(new RegExp(AMT));
+      const m = html.match(new RegExp(AMT)) || html.match(/(?<![\d-])(?!(?:19|20)\d\d\b)\d[\d,]*(?:\.\d+)?%?(?![\d-])/);
       if (m) marks.push([m.index, m[0].length, "key"]);
     }
     return marks.sort((x, y) => y[0] - x[0]).reduce((h, [i, n, k]) =>
@@ -367,7 +371,8 @@
     const ok = (run.attempts || []).filter((a) => a.status === "ok" && a.rows && a.rows.length && numCols(a).length);
     const cited = [...new Set(((report && report.facts) || []).map((f) => f.source_query))];
     const q = sales ? null : cited.map((id) => ok.find((a) => a.id === id)).find(Boolean) || ok[ok.length - 1];
-    const nums = q ? numCols(q) : [];
+    // A chart where every value is zero says nothing, so it is left out.
+    const nums = q && q.rows.some((r) => numCols(q).some((i) => r[i])) ? numCols(q) : [];
     box.hidden = !nums.length;
     if (!nums.length) { box.innerHTML = ""; return; }
     const one = q.rows.length === 1;
@@ -433,7 +438,7 @@
     // With no figures there is nothing to show: hide the empty bands and their dividers.
     $("kpis").hidden = !periods.length;
     $("run-head").classList.toggle("no-rule", !periods.length);
-    if (periods.length) drawStrip(two ? two[1] : periods[0], two ? two[0] : null, "");
+    if (periods.length) drawStrip(two ? two.at(-1) : periods[0], two ? two.at(-2) : null, "");
   }
 
   // The sales chart works like every other answer chart: bars grow in, stay faint until the pointer
@@ -449,17 +454,17 @@
     $("story").hidden = !two;
     if (!two) return;
     $("bridge-title").hidden = true;
-    const [a, b] = two;
+    const seq = two;
     let groups;
     if (asksForBreakdown(report)) {
       const bd = report.breakdown;
       const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
       const name = (g) => (bd.dimension === "segment" ? `${cap(g)} customers` : cap(g));
       groups = [...new Set(bd.rows.map((r) => r.group))].map((g) => ({ name: name(g),
-        bars: [a, b].map((p) => ({ ...pick(g, p), label: p.label, source_query: bd.source_query })) }))
-        .sort((x, y) => Math.abs(y.bars[1].net_cents - y.bars[0].net_cents) - Math.abs(x.bars[1].net_cents - x.bars[0].net_cents));
-    } else groups = [{ name: "", bars: [a, b] }];
-    const items = groups.flatMap((g) => g.bars.map((bar, k) => ({ who: g.name, cur: bar, prev: k ? g.bars[0] : null })));
+        bars: seq.map((p) => ({ ...pick(g, p), label: p.label, source_query: bd.source_query })) }))
+        .sort((x, y) => Math.abs(y.bars.at(-1).net_cents - y.bars[0].net_cents) - Math.abs(x.bars.at(-1).net_cents - x.bars[0].net_cents));
+    } else groups = [{ name: "", bars: seq }];
+    const items = groups.flatMap((g) => g.bars.map((bar, k) => ({ who: g.name, cur: bar, prev: k ? g.bars[k - 1] : null })));
     const max = Math.max(...items.map((it) => it.cur.gross_cents), 1);
     const first = groups[0].bars.length - 1;
     const name = (it) => esc((it.who ? it.who.replace(/ customers$/, "") + " · " : "") + short(it.cur.label));
@@ -503,7 +508,7 @@
     if (!show) return;
     // Folded by default; open when the question itself asks for this breakdown.
     $("segment-fold").open = false;
-    const [a, b] = two;
+    const a = two[0], b = two.at(-1);
     const groups = [...new Set(bd.rows.map((r) => r.group))];
     const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
     const rows = groups.map((g) => {
