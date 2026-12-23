@@ -540,3 +540,14 @@ details.evidence[open] { padding-bottom: 8px; }
 #top.empty-page { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 12vh; }
 #top.empty-page #headline { display: none; }
 #top.empty-page #run-head { padding-bottom: 0; gap: 0; }
+
+/* Sales chart in the same style as the other answer charts */
+.ibar-groups { display: flex; justify-content: center; gap: 64px; flex-wrap: wrap; }
+.ibar-group { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ibar-group .ibars { gap: 8px; }
+.ibar-group-name { font-size: 13px; color: var(--ink); font-weight: 500; }
+.ibar-fill.stack { background: none; display: flex; flex-direction: column; overflow: hidden; }
+.ibar-fill.stack .ref { background: var(--pink); flex: none; }
+.ibar-fill.stack .net { background: var(--sky); flex: 1; }
+.ibar-fill.stack { border-radius: 8px 8px 0 0; }
+#story .chart-key { margin-top: 18px; }

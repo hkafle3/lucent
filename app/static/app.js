@@ -304,29 +304,31 @@
     draw();
   }
 
-  function renderStrip(run, periods, two) {
-    // With no figures there is nothing to show: hide the empty bands and their dividers.
-    $("kpis").hidden = !periods.length;
-    $("run-head").classList.toggle("no-rule", !periods.length);
-    const cur = two ? two[1] : periods[0];
-    const prev = two ? two[0] : null;
+  // The three figures above a sales chart belong to one month: whichever bar is under the pointer,
+  // or the one last clicked. Each figure is compared with the month before it.
+  function drawStrip(cur, prev, who) {
     const money = (label, key, badWhenUp) => {
-      if (!cur) return "";
       const delta = prev ? cur[key] - prev[key] : null;
       const cls = delta === null || delta === 0 ? "flat" : (delta > 0) === badWhenUp ? "down" : "up";
       return `<div class="kpi">
         <div class="kpi-label">${label}${src(cur.source_query)}</div>
         <div class="kpi-pair"><span class="kpi-value" title="${cents(cur[key])}">${usd(cur[key])}</span>${delta === null ? "" : `<span class="delta ${cls}">${signed(delta)}</span>`}</div>
-        <div class="kpi-caption">${esc(cur.label)}${prev ? `, ${delta > 0 ? "up from" : delta < 0 ? "down from" : "same as"} ${usd(prev[key])} in ${esc(short(prev.label))}` : ""}</div>
+        <div class="kpi-caption">${who ? esc(who) + " · " : ""}${esc(cur.label)}${prev ? `, ${delta > 0 ? "up from" : delta < 0 ? "down from" : "same as"} ${usd(prev[key])} in ${esc(short(prev.label))}` : ""}</div>
       </div>`;
     };
     $("kpis").innerHTML = money("Gross sales", "gross_cents", false) + money("Refunds", "refunds_cents", true) + money("Net sales", "net_cents", false);
   }
+  function renderStrip(run, periods, two) {
+    // With no figures there is nothing to show: hide the empty bands and their dividers.
+    $("kpis").hidden = !periods.length;
+    $("run-head").classList.toggle("no-rule", !periods.length);
+    if (periods.length) drawStrip(two ? two[1] : periods[0], two ? two[0] : null, "");
+  }
 
-  // The chart answers the question that was asked. A question about a breakdown (a follow-up such as
-  // "break that down by segment", or one that names the dimension) gets one panel per group;
-  // any other question gets one panel for all customers. The headline already states the change,
-  // so the chart carries no title and only the labels needed to read it. Hover a bar for its figures.
+  // The sales chart works like every other answer chart: bars grow in, stay faint until the pointer
+  // is over them, and the figures above follow the bar. Each bar is a month's gross sales, net
+  // below and refunds on top. A breakdown question (such as "break that down by segment") gets
+  // a pair of bars per group. It opens on the latest month, or on the group that changed most.
   const asksForBreakdown = (report) => {
     const bd = report && report.breakdown;
     return !!(bd && bd.rows.length && (current.parent_id || current.question.toLowerCase().includes(bd.dimension.toLowerCase())));
@@ -337,64 +339,36 @@
     if (!two) return;
     $("bridge-title").hidden = true;
     const [a, b] = two;
-    const change = (x) => Math.abs(x.pb.net_cents - x.pa.net_cents);
+    let groups;
     if (asksForBreakdown(report)) {
       const bd = report.breakdown;
       const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
       const name = (g) => (bd.dimension === "segment" ? `${cap(g)} customers` : cap(g));
-      drawPanels([...new Set(bd.rows.map((r) => r.group))].map((g) => ({ name: name(g), pa: pick(g, a), pb: pick(g, b) }))
-        .sort((p, q) => change(q) - change(p)), a, b);
-    } else drawPanels([{ name: "All customers", pa: a, pb: b }], a, b);
+      groups = [...new Set(bd.rows.map((r) => r.group))].map((g) => ({ name: name(g),
+        bars: [a, b].map((p) => ({ ...pick(g, p), label: p.label, source_query: bd.source_query })) }))
+        .sort((x, y) => Math.abs(y.bars[1].net_cents - y.bars[0].net_cents) - Math.abs(x.bars[1].net_cents - x.bars[0].net_cents));
+    } else groups = [{ name: "", bars: [a, b] }];
+    const items = groups.flatMap((g) => g.bars.map((bar, k) => ({ who: g.name, cur: bar, prev: k ? g.bars[0] : null })));
+    const max = Math.max(...items.map((it) => it.cur.gross_cents), 1);
+    let n = 0;
+    $("bridge").innerHTML = `<div class="ibar-groups">${groups.map((g) => `<div class="ibar-group">
+        <div class="ibars">${g.bars.map((bar) => { const k = n++, gross = bar.gross_cents || 1;
+          return `<button type="button" class="ibar" data-i="${k}" aria-label="${esc((g.name ? g.name + ", " : "") + bar.label)}">
+            <span class="ibar-track"><span class="ibar-fill stack" style="--h:${(bar.gross_cents / max) * 100}%">
+              <span class="ref" style="height:${(bar.refunds_cents / gross) * 100}%"></span><span class="net"></span></span></span>
+            <span class="ibar-name">${esc(short(bar.label))}</span></button>`; }).join("")}</div>
+        ${g.name ? `<div class="ibar-group-name">${esc(g.name)}</div>` : ""}</div>`).join("")}</div>
+      <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
+    let sel = groups[0].bars.length - 1;
+    const show = (k) => {
+      $("bridge").querySelectorAll(".ibar").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
+      drawStrip(items[k].cur, items[k].prev, items[k].who);
+    };
+    $("bridge").onmouseover = (e) => { const x = e.target.closest(".ibar"); if (x) show(+x.dataset.i); };
+    $("bridge").onmouseleave = () => show(sel);
+    $("bridge").onclick = (e) => { const x = e.target.closest(".ibar"); if (x) { sel = +x.dataset.i; show(sel); } };
+    show(sel);
   }
-
-  // Panels share one scale that starts at zero, so bar heights compare honestly.
-  // Each bar is gross sales: net below, refunds on top.
-  let tips = [];
-  function drawPanels(items, a, b) {
-    const one = items.length === 1;
-    const cols = $("bridge").clientWidth < 520 ? 1 : Math.min(items.length, 3);
-    const PW = one ? 400 : 330, PH = one ? 290 : 300, bw = one ? 110 : 76, gap = one ? 44 : 30, top = one ? 12 : 44, bottom = 40;
-    const side = (PW - 2 * bw - gap) / 2;
-    const W = PW * cols, H = PH * Math.ceil(items.length / cols);
-    const max = Math.max(...items.flatMap((x) => [x.pa.gross_cents, x.pb.gross_cents])) * 1.02 || 1;
-    tips = [];
-    let svg = `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(items.map((x) => `${x.name}: net sales ${usd(x.pa.net_cents)} in ${a.label}, ${usd(x.pb.net_cents)} in ${b.label}; refunds ${usd(x.pa.refunds_cents)} and ${usd(x.pb.refunds_cents)}.`).join(" "))}">`;
-    items.forEach((it, k) => {
-      const ox = (k % cols) * PW, oy = Math.floor(k / cols) * PH;
-      const base = oy + PH - bottom, y = (v) => base - (PH - top - bottom) * v / max;
-      const dN = it.pb.net_cents - it.pa.net_cents;
-      if (!one) svg += `<text class="panel-name" x="${ox + PW / 2}" y="${oy + 20}" text-anchor="middle">${esc(it.name)}<tspan class="panel-delta ${dN < 0 ? "down" : ""}" dx="8">${signed(dN)} net</tspan></text>`;
-      svg += `<line x1="${ox + 24}" x2="${ox + PW - 24}" y1="${base}" y2="${base}" stroke="rgba(16,20,28,.18)"/>`;
-      [it.pa, it.pb].forEach((p, i) => {
-        const x = ox + side + i * (bw + gap), yg = y(p.gross_cents), yn = y(p.net_cents), id = `bar-${k}-${i}`;
-        tips.push(`<b>${esc(it.name)} · ${esc([a, b][i].label)}</b><span>Gross</span><span>${usd(p.gross_cents)}</span><span class="r">Refunds</span><span class="r">${usd(p.refunds_cents)}</span><span>Net</span><span><b>${usd(p.net_cents)}</b></span>`);
-        svg += `<g class="bar" data-tip="${tips.length - 1}">
-            <clipPath id="${id}"><rect x="${x}" y="${yg}" width="${bw}" height="${base - yg}" rx="8"/></clipPath>
-            <g clip-path="url(#${id})">
-              <rect x="${x}" y="${yg}" width="${bw}" height="${Math.max(yn - yg, 0)}" fill="#FEB7C8"/>
-              <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="#9BC7FD"/>
-            </g>
-            <rect x="${x - gap / 2}" y="${oy + top}" width="${bw + gap}" height="${base - oy - top}" fill="transparent"/>
-          </g>
-          <text class="period sm" x="${x + bw / 2}" y="${base + 22}" text-anchor="middle">${esc(short([a, b][i].label))}</text>`;
-      });
-    });
-    $("bridge").innerHTML = svg + "</svg>"
-      + `<div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
-  }
-  // One tooltip for every chart: it follows the pointer over a bar.
-  const tip = document.createElement("div");
-  tip.className = "tip"; tip.hidden = true;
-  document.body.appendChild(tip);
-  $("bridge").addEventListener("mousemove", (e) => {
-    const g = e.target.closest("g.bar");
-    if (!g) { tip.hidden = true; return; }
-    tip.innerHTML = tips[g.dataset.tip];
-    tip.hidden = false;
-    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
-    tip.style.top = (e.clientY + 14) + "px";
-  });
-  $("bridge").addEventListener("mouseleave", () => (tip.hidden = true));
 
   function renderBreakdown(report, two) {
     const bd = report && report.breakdown;
