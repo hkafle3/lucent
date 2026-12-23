@@ -63,7 +63,6 @@ The candidate's rule was that every chart has to support the answer it sits unde
 
 | What the candidate asked | What changed | Commit |
 | --- | --- | --- |
-| "Out of curiosity is the monthly report thing necessary for this assignment? It just seems extra." | It was removed | `57762b6` |
 | On hearing it carried the brief's optional enhancements: "Is there another way to implement these? If not then restore it. Take care and proceed carefully." | Restored, and restyled to match the rest of the app | `94736f7` `368e185` |
 | "Consistency is key" (repeated through the review) | Report, data page and charts share one set of styles | `368e185` `4602719` |
 

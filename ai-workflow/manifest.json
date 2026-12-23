@@ -3,7 +3,7 @@
     "development_tools_and_models": {
       "status": "used",
       "files": [],
-      "notes": "Claude Code desktop app 2.1.296 (Mac) and 2.1.357 (cloud session), local session then cloud session on the same repo. Model ID: TO CONFIRM by candidate. No parameters changed. OpenAI Codex used once as a second agent to audit the finished work (workspace-write access, no files changed)."
+      "notes": "Claude Code desktop app 2.1.296 (Mac) and 2.1.357 (cloud session), local session then cloud session on the same repo. Model ID: claude-opus-5-5. No parameters changed. OpenAI Codex used once as a second agent to audit the finished work (workspace-write access, no files changed)."
     },
     "plugins_and_extensions": {
       "status": "not-used",

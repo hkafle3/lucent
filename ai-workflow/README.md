@@ -6,7 +6,7 @@
 
 **Development time**
 - **Claude Code**, desktop app. Most of the work ran in a local session on the candidate's Mac. The later part ran in a Claude Code cloud session on the same GitHub repo, so the work could continue with the laptop closed. Version: 2.1.296 on the Mac. The cloud session ran Claude Code 2.1.357.
-- Model: the Claude model set in Claude Code (named in `docs/prompts/02-ui-redesign.md`). No temperature or output settings were changed. Exact ID: **TO CONFIRM**.
+- Model: the Claude model set in Claude Code (named in `docs/prompts/02-ui-redesign.md`). No temperature or output settings were changed. Exact ID: claude-opus-5-5.
 - **prompt-master** skill: used once, to write the UI redesign prompt (`docs/prompts/02-ui-redesign.md`).
 - Browser preview: `.claude/launch.json` serves the static page so Claude Code's preview pane could show it.
 
