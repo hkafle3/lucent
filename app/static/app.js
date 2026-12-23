@@ -719,12 +719,14 @@
     el.scrollIntoView({ block: "start" });
   });
 
-  // ---------- views ----------
+  // ---------- monthly report ----------
 
-  // The page has two views: an investigation, and data and rules.
+  // The page has three views: an investigation, the monthly report, and data and rules.
   function showView(view) {
+    $("report-view").hidden = view !== "report";
     $("data-view").hidden = view !== "data";
     $("run-head").hidden = view !== "run";
+    $("report-link").classList.toggle("active", view === "report");
     $("data-link").classList.toggle("active", view === "data");
     if (view !== "run") $("investigation").hidden = true;
   }
@@ -742,14 +744,135 @@
     $("d-missing").innerHTML = d.not_in_data.map((x) => `<li>${esc(x)}</li>`).join("");
   }
 
+  // Month picker: one click picks a month; a second click picks the other end of a range.
+  let pickStart = null;
+  const monthLabel = (m) => new Date(m + "-01T00:00:00Z").toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+  function drawMonths(months, first, last) {
+    $("r-months").innerHTML = months.map((m) => {
+      const cls = [m >= first && m <= last ? "in" : "", m === first ? "start" : "", m === last ? "end" : "", m === pickStart ? "pending" : ""].join(" ");
+      return `<button type="button" class="month ${cls}" data-month="${m}" aria-pressed="${m >= first && m <= last}">${monthLabel(m)}</button>`;
+    }).join("");
+  }
+  $("r-months").addEventListener("click", (e) => {
+    const b = e.target.closest("button.month");
+    if (!b) return;
+    const m = b.dataset.month;
+    if (pickStart === null) { pickStart = m; $("r-first").value = m; $("r-last").value = m; }
+    else { [$("r-first").value, $("r-last").value] = [pickStart, m].sort(); pickStart = null; }
+    $("report-form").dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  // Two-way choices as a row of buttons. The hidden select keeps the value, so the form logic is unchanged.
+  function drawSegs() {
+    document.querySelectorAll("select.seg-source").forEach((sel) => {
+      let row = sel.nextElementSibling;
+      if (!row || !row.classList.contains("seg")) {
+        row = document.createElement("div");
+        row.className = "seg"; row.setAttribute("role", "group");
+        sel.after(row);
+        row.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b || sel.value === b.dataset.value) return;
+          sel.value = b.dataset.value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      }
+      row.innerHTML = [...sel.options].map((o) => {
+        const rule = /\(company rule\)/.test(o.text);
+        return `<button type="button" class="month ${o.value === sel.value ? "start" : ""}" data-value="${o.value}" aria-pressed="${o.value === sel.value}">${esc(o.text.replace(/ \(.*\)$/, ""))}${rule ? ` <span class="tag">rule</span>` : ""}</button>`;
+      }).join("");
+    });
+  }
+
+  const openMonths = new Set();
+  let lastReport = null;
+  $("r-table").addEventListener("click", (e) => {
+    const b = e.target.closest("button.tog");
+    if (!b || !lastReport) return;
+    const months = [...new Set(lastReport.rows.map((x) => x.month))];
+    const m = b.dataset.month;
+    if (m === "*") { const all = months.every((x) => openMonths.has(x)); months.forEach((x) => all ? openMonths.delete(x) : openMonths.add(x)); }
+    else openMonths.has(m) ? openMonths.delete(m) : openMonths.add(m);
+    renderReportTable(lastReport);
+  });
+
+  async function loadReport() {
+    const params = new URLSearchParams(location.hash.split("?")[1] || "");
+    const r = await api("/api/report?" + params);
+    const opts = r.months_available.map((m) => `<option>${m}</option>`).join("");
+    $("r-first").innerHTML = opts;
+    $("r-last").innerHTML = opts;
+    $("r-first").value = r.first;
+    $("r-last").value = r.last;
+    drawMonths(r.months_available, r.first, r.last);
+    $("r-refunds-by").value = r.refunds_by;
+    $("r-gross").value = r.gross;
+    drawSegs();
+    if (!r.follows_rules) $("rule-test").open = true;
+    $("r-coverage").textContent = `The data has orders from ${r.coverage.first} to ${r.coverage.last}, so the first and last months may be partial.`;
+    renderReportTable(r);
+  }
+
+  function renderReportTable(r) {
+    const key = (x) => x.month + "|" + x.segment;
+    const rule = Object.fromEntries(r.rule_rows.map((x) => [key(x), x]));
+    const months = [...new Set([...r.rows, ...r.rule_rows].map((x) => x.month))];
+    const fields = ["gross_cents", "refunds_cents", "net_cents"];
+    const zero = { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
+    const sumOf = (rows) => Object.fromEntries(fields.map((f) => [f, rows.reduce((t, x) => t + x[f], 0)]));
+    const cell = (x, base) => fields.map((f) => x[f] === base[f] ? `<td>${usd(x[f])}</td>`
+      : `<td class="changed">${usd(x[f])}<span class="was">rule ${usd(base[f])}</span></td>`).join("");
+    const monthName = (m) => new Date(m + "-01T00:00:00Z").toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+    // Change in net sales against the same row one month earlier.
+    const change = (now, before) => before === null ? `<td class="muted">–</td>`
+      : `<td class="${now - before < 0 ? "down" : ""}">${signed(now - before)}</td>`;
+    // One row per month; its + shows the segment rows under it. The header's + opens every month.
+    let body = "", prev = null;
+    const allOpen = months.every((m) => openMonths.has(m));
+    for (const m of months) {
+      const segs = [...new Set([...r.rows, ...r.rule_rows].filter((x) => x.month === m).map((x) => x.segment))].sort();
+      const pick = (rows, s, mm) => rows.find((x) => x.month === mm && x.segment === s) || zero;
+      const total = (mm) => sumOf(r.rows.filter((x) => x.month === mm));
+      const isOpen = openMonths.has(m);
+      body += `<tr class="month-row"><td>${monthName(m)}</td><td class="muted">All</td>${cell(total(m), sumOf(r.rule_rows.filter((x) => x.month === m)))}${change(total(m).net_cents, prev && total(prev).net_cents)}<td class="tog-cell"><button type="button" class="tog" data-month="${m}" aria-expanded="${isOpen}" aria-label="${isOpen ? "Hide" : "Show"} segments for ${monthName(m)}">${isOpen ? "−" : "+"}</button></td></tr>`;
+      if (isOpen) body += segs.map((s) => `<tr class="seg-row"><td></td><td>${esc(cap(s))}</td>${cell(pick(r.rows, s, m), pick(r.rule_rows, s, m))}${change(pick(r.rows, s, m).net_cents, prev && pick(r.rows, s, prev).net_cents)}<td></td></tr>`).join("");
+      prev = m;
+    }
+    $("r-table").innerHTML = `<table><thead><tr><th>Month</th><th>Segment</th><th>Gross</th><th>Refunds</th><th>Net</th><th>Net vs prior month</th><th class="tog-cell"><button type="button" class="tog" data-month="*" aria-expanded="${allOpen}" aria-label="${allOpen ? "Hide" : "Show"} all segments">${allOpen ? "−" : "+"}</button></th></tr></thead><tbody>${body}</tbody></table>`;
+    lastReport = r;
+    $("r-note").hidden = true;
+    $("r-note").textContent = r.follows_rules ? "" : "These figures break a company rule on purpose. Red figures show what the company rule gives underneath.";
+    $("r-sql").textContent = `-- start = ${r.params.start}, end (excluded) = ${r.params.end}\n${r.sql}`;
+    $("r-raw").innerHTML = `<table><thead><tr>${["month", "segment", ...fields].map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`
+      + r.rows.map((x) => `<tr><td>${x.month}</td><td>${esc(x.segment)}</td>${fields.map((f) => `<td>${x[f].toLocaleString("en-US")}</td>`).join("")}</tr>`).join("") + "</tbody></table>";
+  }
+
+  $("report-view").addEventListener("change", (e) => {
+    // Keep From on or before To: moving one past the other moves both.
+    if ($("r-first").value > $("r-last").value) {
+      if (e.target.id === "r-first") $("r-last").value = $("r-first").value;
+      else $("r-first").value = $("r-last").value;
+    }
+    const p = new URLSearchParams({ first: $("r-first").value, last: $("r-last").value, refunds_by: $("r-refunds-by").value, gross: $("r-gross").value });
+    location.hash = "report?" + p;
+  });
+  // Open the report on the months of the investigation that is open, if any.
+  $("report-link").addEventListener("click", (e) => {
+    const periods = current && current.report ? current.report.periods : [];
+    if (!periods.length) return;
+    e.preventDefault();
+    location.hash = "report?" + new URLSearchParams({ first: periods[0].start.slice(0, 7), last: periods.at(-1).start.slice(0, 7) });
+  });
+
   async function route() {
     const id = (location.hash.match(/run=([\w-]+)/) || [])[1];
-    const view = location.hash === "#data" ? "data" : "run";
+    const view = location.hash.startsWith("#report") ? "report" : location.hash === "#data" ? "data" : "run";
     showView(view);
     $("top").classList.remove("empty-page");
     $("splash").hidden = true; greetJob++;
     try {
       if (view !== "run" && !runs.length) await refreshRail();
+      if (view === "report") return await loadReport();
       if (view === "data") return await loadData();
       if (id) return await open(id);
       await refreshRail();

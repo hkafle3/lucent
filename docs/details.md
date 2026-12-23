@@ -29,7 +29,7 @@ These need no credentials:
 .venv/bin/python -m app.cli check             # checks the five reference cases, writes docs/check-results.md
 ```
 
-On the page, **Re-check this answer** does the same as `replay`. The **Data and rules** page uses no model at all. Export offers Markdown, a CSV of the figures in dollars, a summary to paste into email or Slack, and the full run as JSON.
+On the page, **Re-check this answer** does the same as `replay`. The **Monthly report** and **Data and rules** pages use no model at all. Export offers Markdown, a CSV of the figures in dollars, a summary to paste into email or Slack, and the full run as JSON.
 
 ### With credentials
 
@@ -60,6 +60,7 @@ question ─▶ agent.py ──(prompt.py: rules, schema, tools)──▶ Claude
 | `app/prompt.py` | System prompt, metric definitions and tool schemas sent to the model. Every run stores the exact text it used. |
 | `app/agent.py` | The loop. Counts every query attempt, failures included, and stops at 6. Saves raw responses. `check_report` ties every reported figure to the rows of the query it cites, checks net = gross − refunds and that segments add up, and flags stated reasons for refunds. |
 | `app/datainfo.py` | The Data and rules page: the connected source, the company rules given to the model, each table with rows and dates, data checks, and what the data cannot answer. |
+| `app/report.py` | Monthly report from fixed SQL, with two switches that break a rule on purpose to show what moves. |
 | `app/refcheck.py` | The five reference cases, run against the app. |
 | `app/store.py`, `app/main.py`, `app/cli.py` | Saved runs and Markdown export, web API, command line. |
 | `app/static/` | One HTML page, plain JS, no build step. |
@@ -88,7 +89,7 @@ The rules in `data/starter/domain.md` are followed as written: gross by `order_d
 
 1. A customer's segment has no history, so the current segment applies to all periods.
 2. Dates have no time or zone, so they are taken as UTC calendar dates.
-3. A refund can land in a later month than its order (RF5). The rule puts it in the refund month.
+3. A refund can land in a later month than its order (RF5). The rule puts it in the refund month. The Monthly report shows what changes if it went by order month instead.
 4. The data has no refund reasons. Reports must list this as missing evidence and must not state a cause.
 
 ## Reference cases
