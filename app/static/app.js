@@ -169,7 +169,13 @@
   }
 
   async function ask(question, parentId, button) {
-    banner(parentId ? "Investigating the follow-up…" : "Investigating… the model is running queries. This usually takes under a minute.", "info");
+    // While the model works, a small ring of squares lights up in turn instead of a message.
+    banner("");
+    // On the new-question page it takes the greeting's place, so the box stays put.
+    const blank = $("top").classList.contains("empty-page");
+    (blank ? $("splash") : $("banner")).after($("loader"));
+    $("splash").classList.toggle("busy", blank);
+    $("loader").hidden = false;
     button.disabled = true;
     try {
       const run = await api("/api/runs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, parent_id: parentId }) });
@@ -178,6 +184,8 @@
     } catch (e) {
       banner(e.message, "error");
     } finally {
+      $("loader").hidden = true;
+      $("splash").classList.remove("busy");
       button.disabled = false;
     }
   }
@@ -229,13 +237,14 @@
     $("stop-note").hidden = !stopped;
     $("stop-note").textContent = stopped ? `The investigation stopped before it finished (${run.stop_reason}). The queries that ran are shown below.` : "";
 
-    // Sales figures and the sales chart only show when the question is about sales.
-    // Any other question shows the query result its answer rests on instead.
+    // Sales figures and the month-to-month sales chart show when the question is about sales.
+    // Every answer gets a chart: when there is no month-to-month comparison to draw (a question
+    // about one month, or not about sales), it charts the query result the answer rests on.
     const sales = aboutSales(run);
     renderStrip(run, sales ? periods : [], two);
     renderChart(report, sales ? two : null);
     renderBreakdown(report, sales ? two : null);
-    renderAnswerData(run, report, sales);
+    renderAnswerData(run, report, !!(sales && two));
     renderFacts(report);
     renderEvidence(run);
 
@@ -351,9 +360,14 @@
   }
   function renderAnswerData(run, report, sales) {
     const box = $("answer-data");
-    const id = !sales && report && report.facts && report.facts[0] && report.facts[0].source_query;
-    const q = id && (run.attempts || []).find((a) => a.id === id && a.status === "ok" && a.rows.length);
-    const nums = q ? q.columns.map((c, i) => i).filter((i) => typeof q.rows[0][i] === "number") : [];
+    // The query the findings cite first, in their order; failing that, any query that returned numbers.
+    // Rank and id columns are positions, not figures, so they are never charted.
+    const RANKISH = /(^|_)(rnk|rank|row|id)$/i;
+    const numCols = (a) => a.columns.map((c, i) => i).filter((i) => typeof a.rows[0][i] === "number" && !RANKISH.test(a.columns[i]));
+    const ok = (run.attempts || []).filter((a) => a.status === "ok" && a.rows && a.rows.length && numCols(a).length);
+    const cited = [...new Set(((report && report.facts) || []).map((f) => f.source_query))];
+    const q = sales ? null : cited.map((id) => ok.find((a) => a.id === id)).find(Boolean) || ok[ok.length - 1];
+    const nums = q ? numCols(q) : [];
     box.hidden = !nums.length;
     if (!nums.length) { box.innerHTML = ""; return; }
     const one = q.rows.length === 1;

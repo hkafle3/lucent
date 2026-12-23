@@ -585,3 +585,12 @@ details.evidence[open] { padding-bottom: 8px; }
 .caret { display: inline-block; width: 2px; height: 1em; margin-left: 4px; vertical-align: -0.12em; background: var(--accent); animation: blink 1.05s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+
+/* Loading: eight squares in a ring, lit one after another */
+.loader { display: grid; grid-template: repeat(3, 8px) / repeat(3, 8px); gap: 4px; width: max-content; margin: 22px auto 0; }
+.loader i { border-radius: 2px; background: var(--accent); opacity: .15; animation: lit 1s linear infinite; }
+@keyframes lit { 0%, 12% { opacity: 1; } 60%, 100% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .loader i { animation-duration: 3s; } }
+
+#splash.busy { display: none; }
+#top.empty-page > .loader { order: -1; flex: 1; align-content: center; margin: 0 auto; grid-template: repeat(3, 10px) / repeat(3, 10px); }
