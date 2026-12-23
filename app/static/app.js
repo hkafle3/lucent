@@ -732,7 +732,8 @@
   $("followup-btn").addEventListener("click", () => showCommand($("command").hidden || !followMode, true));
   $("replay-btn").addEventListener("click", async (e) => {
     if (!current) return;
-    e.currentTarget.disabled = true;
+    const button = e.currentTarget;
+    button.disabled = true;
     try {
       const run = await api(`/api/runs/${current.id}/replay`, { method: "POST" });
       banner(run.reproduced_all ? "Replay reproduced every query result and the report exactly." : "Replay finished, but some results differ from the saved run. See the evidence below.", run.reproduced_all ? "info" : "error");
@@ -740,7 +741,7 @@
     } catch (err) {
       banner(err.message, "error");
     } finally {
-      e.currentTarget.disabled = false;
+      button.disabled = false;
     }
   });
   $("copy-summary").addEventListener("click", async (e) => {
