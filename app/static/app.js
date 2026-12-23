@@ -165,6 +165,9 @@
   }
 
   function renderStrip(run, periods, two) {
+    // With no figures there is nothing to show: hide the empty bands and their dividers.
+    $("kpis").hidden = !periods.length;
+    $("run-head").classList.toggle("no-rule", !periods.length);
     const cur = two ? two[1] : periods[0];
     const prev = two ? two[0] : null;
     const money = (label, key, badWhenUp) => {
@@ -190,6 +193,7 @@
   };
   function renderChart(report, two) {
     $("bridge").parentElement.hidden = !two;
+    $("story").hidden = !two;
     if (!two) return;
     $("bridge-title").hidden = true;
     const [a, b] = two;

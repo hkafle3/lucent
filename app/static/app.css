@@ -97,7 +97,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   font-weight: 400; font-size: 44px; line-height: 1.08; letter-spacing: -0.045em;
   margin: 0; max-width: 920px;
 }
-.title .accent { color: var(--accent); }
+/* The key change in the headline is marked like a highlighter pen, in the palette's sky blue */
+.title .accent { color: inherit; background: linear-gradient(transparent 40%, rgba(155, 199, 253, .55) 40%, rgba(155, 199, 253, .55) 96%, transparent 96%); padding: 0 4px; margin: 0 -4px; border-radius: 3px; }
+::selection { background: rgba(155, 199, 253, .55); }
+#run-head.no-rule { border-bottom: 0; }
+#kpis[hidden], #story[hidden] { display: none; }
 .meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .badge {
   font-family: var(--sans); font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
