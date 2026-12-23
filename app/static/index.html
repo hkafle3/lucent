@@ -29,13 +29,11 @@
 
     <main class="main" id="top">
       <section id="report-view" hidden>
-        <header class="page-head">
+        <header class="page-head plain">
           <h1 class="title">Monthly report</h1>
-          <p class="muted lede">Gross sales, refunds and net sales by month and customer segment. Fixed, reviewed SQL, no model involved.</p>
         </header>
         <form class="report-controls" id="report-form">
           <div class="month-field">
-            <span class="field-label">Months</span>
             <div class="month-pick" id="r-months" role="group" aria-label="Months to show"></div>
             <span class="pick-hint" id="r-pick-hint">Pick one month, or two to show everything between them.</span>
           </div>
@@ -45,12 +43,12 @@
             <p class="muted">See which figures would move if a company rule were read differently. Changed figures turn red, with the rule figure underneath.</p>
             <div class="report-controls">
               <label>Refunds count in
-                <select id="r-refunds-by">
+                <select id="r-refunds-by" class="seg-source" hidden>
                   <option value="refund_date">the month issued (company rule)</option>
                   <option value="order_date">the month of the original order</option>
                 </select></label>
               <label>Gross sales
-                <select id="r-gross">
+                <select id="r-gross" class="seg-source" hidden>
                   <option value="separate">orders summed on their own (company rule)</option>
                   <option value="joined">orders joined to refunds first (common mistake)</option>
                 </select></label>
@@ -67,9 +65,8 @@
       </section>
 
       <section id="data-view" hidden>
-        <header class="page-head">
+        <header class="page-head plain">
           <h1 class="title">Data and rules</h1>
-          <p class="muted lede">What Lucent reads, and the company rules every answer must follow.</p>
         </header>
         <div class="card source-card">
           <div class="eyebrow">Connected source</div>

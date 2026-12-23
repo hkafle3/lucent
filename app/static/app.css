@@ -91,6 +91,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .main { min-width: 0; padding: 48px 64px 120px 48px; max-width: 1240px; width: 100%; }
 .page-head { display: flex; flex-direction: column; gap: 12px; padding-bottom: 36px; border-bottom: 1px solid var(--rule); }
 .page-head .title { margin: 4px 0 10px; }
+.page-head.plain { border-bottom: 0; padding-bottom: 0; }
 .page-head .toolbar { margin-top: 14px; }
 .title {
   font-weight: 400; font-size: 44px; line-height: 1.08; letter-spacing: -0.045em;
@@ -187,13 +188,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .panel { min-width: 0; display: flex; flex-direction: column; }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .section-title { font-size: 16px; font-weight: 500; margin: 10px 0 20px; letter-spacing: -0.01em; line-height: 1.4; }
-.bridge svg { width: 100%; max-width: 560px; height: auto; display: block; }
+#bridge-title { text-align: center; }
+.bridge svg { margin: 0 auto; width: 100%; max-width: 560px; height: auto; display: block; }
 .bridge text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
 .bridge .cap { font-size: 13px; fill: var(--muted); }
 .bridge .val { font-size: 16px; font-weight: 600; fill: var(--ink); }
 .bridge .val.ref { fill: #B8325A; }
 .bridge .on { fill: #12345F; }
 .bridge .cap.on { fill: #2B4F80; }
+.bridge .panel-name { font-size: 15px; font-weight: 600; fill: var(--ink); }
+.bridge .panel-delta { font-size: 13px; font-weight: 500; fill: var(--muted); }
+.bridge .panel-delta.down { fill: var(--down); }
+.bridge .sm.val { font-size: 13px; }
+.bridge .sm.cap { font-size: 11px; }
+.bridge .period.sm { font-size: 12px; fill: var(--muted); }
+.chart-key { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.chart-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .bridge .period { font-size: 14px; font-weight: 500; fill: var(--ink); }
 .footnote { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
 
@@ -344,6 +354,8 @@ pre.sql {
 .month.start, .month.end { background: var(--sky); color: #12345F; font-weight: 600; }
 .month.pending { outline: 2px solid var(--accent); outline-offset: -2px; }
 .month:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 2; position: relative; }
+.seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 8px; max-width: 100%; }
+.seg .tag { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-left: 4px; }
 .pick-hint { font-size: 12px; color: var(--soft); }
 .rule-test .report-controls { margin-top: 12px; }
 .coverage { font-size: 12px; margin: 14px 0 0; }
@@ -363,3 +375,4 @@ tr.month-total td { font-weight: 500; border-bottom: 1px solid var(--border); }
 
 /* A table wider than its box gets a shadow on the right edge, a cue that it scrolls sideways */
 .table-wrap.more { box-shadow: inset -18px 0 14px -14px rgba(16, 20, 28, .22); }
+.seg .month { white-space: normal; text-align: center; }
