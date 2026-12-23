@@ -206,15 +206,40 @@
     $("stop-note").hidden = !stopped;
     $("stop-note").textContent = stopped ? `The investigation stopped before it finished (${run.stop_reason}). The queries that ran are shown below.` : "";
 
-    renderStrip(run, periods, two);
-    renderChart(report, two);
-    renderBreakdown(report, two);
+    // Sales figures and the sales chart only show when the question is about sales.
+    // Any other question shows the query result its answer rests on instead.
+    const sales = aboutSales(run);
+    renderStrip(run, sales ? periods : [], two);
+    renderChart(report, sales ? two : null);
+    renderBreakdown(report, sales ? two : null);
+    renderAnswerData(run, report, sales);
     renderFacts(report);
     renderEvidence(run);
 
     $("export-md").href = `/api/runs/${run.id}/export.md`;
     $("export-json").href = `/api/runs/${run.id}/export.json`;
     $("export-csv").href = `/api/runs/${run.id}/export.csv`;
+  }
+
+  const SALES = /\b(sales|net|gross|refunds?|revenue)\b/i;
+  function aboutSales(run) {
+    if (SALES.test(run.question)) return true;
+    // A follow-up such as "Break that down by segment" keeps the subject of the question it follows.
+    const parent = run.parent_id && runs.find((r) => r.id === run.parent_id);
+    return !!(parent && SALES.test(parent.question) && /\b(break|split|by|segment|per)\b/i.test(run.question));
+  }
+
+  // The result of the query the answer's first finding cites: a single row as figures, more as a table.
+  function renderAnswerData(run, report, sales) {
+    const box = $("answer-data");
+    const id = !sales && report && report.facts && report.facts[0] && report.facts[0].source_query;
+    const q = id && (run.attempts || []).find((a) => a.id === id && a.status === "ok" && a.rows.length);
+    box.hidden = !q;
+    if (!q) { box.innerHTML = ""; return; }
+    const label = (c) => cap(c.replace(/_cents$/, "").replace(/_/g, " "));
+    box.innerHTML = q.rows.length === 1
+      ? `<div class="answer-figures">${q.columns.map((c, i) => `<div class="kpi"><div class="kpi-label">${esc(label(c))}${src(q.id)}</div><div class="kpi-pair"><span class="kpi-value">${cell(c, q.rows[0][i])}</span></div></div>`).join("")}</div>`
+      : `<div class="answer-head"><span class="kpi-label">${esc(cap(q.purpose))}${src(q.id)}</span></div><div class="table-wrap"><table><thead><tr>${q.columns.map((c) => `<th>${esc(label(c))}</th>`).join("")}</tr></thead><tbody>${q.rows.map((r) => `<tr>${r.map((v, i) => `<td>${cell(q.columns[i], v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
 
   function renderStrip(run, periods, two) {
