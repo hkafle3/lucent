@@ -10,6 +10,8 @@
 - **prompt-master** skill: used once, to write the UI redesign prompt (`docs/prompts/02-ui-redesign.md`).
 - Browser preview: `.claude/launch.json` serves the static page so Claude Code's preview pane could show it.
 
+- **OpenAI Codex**, given access to the project folder on the candidate's Mac, as a second agent to verify the work (see "Cross-agent verification" below). Version, access mode and instructions given: **TO CONFIRM**.
+
 **Inside the application** (separate from the above)
 - Anthropic Python SDK `anthropic==2.25.0`, model `claude-opus-5-6`, effort `medium`, `max_tokens` 16000, temperature left at the API default, server-side fallbacks on. Set in `app/agent.py`, overridable by the variables in `.env.example`. Every saved run records the configuration it used.
 
@@ -38,6 +40,16 @@ No hooks, subagent definitions or MCP servers were written for this project.
 **How it was checked:** `data/compute_expected.py` sums the JSON rows in plain Python, no SQL, and first re-derives the supplied seed results and stops if they differ. The August and September totals were then added up by hand in `data/README.md`.
 
 **Correction:** the first hand total for all orders in RC4 was 162,500 cents. Rechecking against the row list gave 233,500, and `data/reference-cases.json` was fixed before any app code relied on it. `python -m app.cli check` now confirms that figure against the database (`docs/check-results.md`, RC4).
+
+## Cross-agent verification
+
+**Why:** a second agent from a different vendor checks the work, so a mistake that Claude Code made and then checked itself is less likely to slip through.
+
+**First check (Claude Code):** 15 live investigations were run on the Mac. Their figures were recomputed with separate SQL against `data/investigation.sqlite`. Screenshots covered 5 of the 15 answer pages. The pass found six display bugs and no calculation errors, and the six were fixed before the second check.
+
+**Second check (Codex):** the candidate gave Codex access to the local project folder. Instructions given and findings: **TO CONFIRM**.
+
+**Tried and dropped:** a temporary view-only public link (through localhost.run) and a GitHub Pages snapshot branch. Both were removed in the same session. Pages was never turned on.
 
 ## Reproduce or replay
 
