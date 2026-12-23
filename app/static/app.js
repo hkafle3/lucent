@@ -64,17 +64,19 @@
     SIMULATED: "Scripted demo with hand-written model responses",
   };
 
-  // Follow-ups and re-checks sit under the answer they came from. Scripted demos go in their own group.
+  // Questions only. Follow-ups sit under the answer they came from. Re-checks stay out of the list
+  // (they repeat their answer) unless one is open. Scripted demos go in their own group.
   function drawRail() {
     const q = $("jump").value.trim().toLowerCase();
     const parentOf = (r) => r.parent_id || r.replay_of;
-    const children = (id) => runs.filter((r) => parentOf(r) === id);
+    const shown = (r) => !r.replay_of || (current && r.id === current.id);
+    const children = (id) => runs.filter((r) => parentOf(r) === id && shown(r));
     const item = (r, depth) => `<a class="rail-item ${current && r.id === current.id ? "active" : ""} ${depth ? "child" : ""}" href="#run=${r.id}" title="${MODE_HELP[r.mode] || ""}">
-        <span><span class="rail-q">${r.replay_of ? "Re-check · " : ""}${esc(r.question)}</span><span class="rail-mode">${r.mode}</span></span></a>`
+        <span class="rail-q">${r.replay_of ? "Re-check · " : ""}${esc(r.question)}</span></a>`
       + children(r.id).map((c) => item(c, depth + 1)).join("");
     const top = runs.filter((r) => !parentOf(r) || !runs.some((p) => p.id === parentOf(r)));
     const html = q
-      ? runs.filter((r) => r.question.toLowerCase().includes(q)).map((r) => item(r, 0)).join("")
+      ? runs.filter((r) => shown(r) && r.question.toLowerCase().includes(q)).map((r) => item(r, 0)).join("")
       : top.filter((r) => r.mode !== "SIMULATED").map((r) => item(r, 0)).join("")
         + (top.some((r) => r.mode === "SIMULATED")
           ? `<div class="rail-group">Scripted demos</div>` + top.filter((r) => r.mode === "SIMULATED").map((r) => item(r, 0)).join("") : "");
@@ -187,17 +189,16 @@
     const refundsLead = Math.abs(d.refunds) >= Math.abs(d.gross);
     $("bridge-title").textContent = `The change in ${refundsLead ? "refunds" : "gross sales"} drives most of the ${usd(Math.abs(d.net))} ${d.net < 0 ? "drop" : "rise"} in net sales`;
 
-    // On a narrow screen the bars sit closer and the sum moves under the chart, so text keeps its size.
-    const narrow = $("bridge").clientWidth < 560;
-    const W = narrow ? 400 : 720, H = narrow ? 420 : 330, top = 48, bottom = narrow ? 134 : 44, bw = narrow ? 88 : 112;
-    const xs = narrow ? [78, W - 78 - bw] : [150, W - 150 - bw];
+    // On a narrow screen the bars sit closer, so text keeps its size.
+    const narrow = $("bridge").clientWidth < 520;
+    const W = narrow ? 400 : 560, H = 330, top = 48, bottom = 44, bw = narrow ? 88 : 112;
+    const xs = narrow ? [78, W - 78 - bw] : [140, W - 140 - bw];
     // Crop the axis below the smaller net figure so the refund slices stay visible; break marks show the crop.
     const hi = Math.max(a.gross_cents, b.gross_cents), lo0 = Math.min(a.net_cents, b.net_cents);
     const lo = Math.max(0, Math.floor((lo0 - Math.max(hi - lo0, 1) * 0.8) / 1000) * 1000);
     const max = hi + (hi - lo) * 0.04;
     const y = (v) => top + (H - top - bottom) * (1 - (Math.max(v, lo) - lo) / (max - lo));
     const base = y(lo);
-    const tone = (v, goodWhenUp) => (v === 0 ? "#5A6372" : (v > 0) === goodWhenUp ? "#178A5E" : "#C93A5A");
 
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Gross sales ${usd(a.gross_cents)} in ${a.label} and ${usd(b.gross_cents)} in ${b.label}. Refunds ${usd(a.refunds_cents)} and ${usd(b.refunds_cents)}. Net sales ${usd(a.net_cents)} and ${usd(b.net_cents)}, a change of ${signed(d.net)}.`)}">
       <defs>
@@ -220,18 +221,6 @@
         <text class="val ref" x="${outer}" y="${(yg + yn) / 2 + 16}" text-anchor="${anchor}">${usd(p.refunds_cents)}</text>
         <text class="period" x="${x + bw / 2}" y="${base + 28}" text-anchor="middle">${esc(p.label)}</text>`;
     });
-    // The change, written as a short sum in the free space between the bars: gross, minus refunds, equals net.
-    const [x1, x2] = [xs[0] + bw + 8, xs[1] - 8], mid = narrow ? W / 2 : (x1 + x2) / 2;
-    const na = y(a.net_cents), nb = y(b.net_cents);
-    const verb = (v) => (v > 0 ? "rose" : v < 0 ? "fell" : "unchanged");
-    const row = (yy, name, v, goodWhenUp, lead) =>
-      `<text class="chg${lead ? " lead" : ""}" x="${mid - 82}" y="${yy}" fill="${tone(v, goodWhenUp)}">${name} ${verb(v)}</text>
-       <text class="chg${lead ? " lead" : ""}" x="${mid + 82}" y="${yy}" text-anchor="end" fill="${tone(v, goodWhenUp)}">${v ? usd(Math.abs(v)) : ""}</text>`;
-    const y0 = narrow ? base + 66 : Math.min(Math.max(na, nb) + 34, base - 66);
-    svg += row(y0, "Gross", d.gross, true, !refundsLead)
-      + row(y0 + 24, "Refunds", d.refunds, false, refundsLead)
-      + `<line x1="${mid - 82}" x2="${mid + 82}" y1="${y0 + 37}" y2="${y0 + 37}" stroke="rgba(16,20,28,.25)"/>`
-      + row(y0 + 60, "Net", d.net, true, true);
     if (lo > 0) svg += `<text class="cap" x="34" y="${base + 4}" text-anchor="end">${usd(lo).replace(".00", "")}</text>`;
     $("bridge").innerHTML = svg + "</svg>";
   }
@@ -274,6 +263,7 @@
   function renderFacts(report) {
     $("facts-card").hidden = !report;
     if (!report) return;
+    $("facts-sub").textContent = `· ${report.facts.length} from the data, ${report.missing_evidence.length} the data can't answer`;
     $("facts").innerHTML = report.facts.map((f) => `<li>${esc(f.text)}${src(f.source_query)}</li>`).join("");
     $("gaps").innerHTML = report.missing_evidence.map((g) => `<li>${esc(g)}</li>`).join("") || "<li>None stated.</li>";
     $("assumptions").innerHTML = report.assumptions.map((g) => `<li>${esc(g)}</li>`).join("") || "<li>None stated.</li>";
@@ -403,6 +393,25 @@
     $("d-missing").innerHTML = d.not_in_data.map((x) => `<li>${esc(x)}</li>`).join("");
   }
 
+  // Month picker: one click picks a month; a second click picks the other end of a range.
+  let pickStart = null;
+  const monthLabel = (m) => new Date(m + "-01T00:00:00Z").toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+  function drawMonths(months, first, last) {
+    $("r-months").innerHTML = months.map((m) => {
+      const cls = [m >= first && m <= last ? "in" : "", m === first ? "start" : "", m === last ? "end" : "", m === pickStart ? "pending" : ""].join(" ");
+      return `<button type="button" class="month ${cls}" data-month="${m}" aria-pressed="${m >= first && m <= last}">${monthLabel(m)}</button>`;
+    }).join("");
+    $("r-pick-hint").textContent = pickStart ? `From ${monthLabel(pickStart)}. Pick the end month, or the same month again.` : "Pick one month, or two to show everything between them.";
+  }
+  $("r-months").addEventListener("click", (e) => {
+    const b = e.target.closest("button.month");
+    if (!b) return;
+    const m = b.dataset.month;
+    if (pickStart === null) { pickStart = m; $("r-first").value = m; $("r-last").value = m; }
+    else { [$("r-first").value, $("r-last").value] = [pickStart, m].sort(); pickStart = null; }
+    $("report-form").dispatchEvent(new Event("change"));
+  });
+
   async function loadReport() {
     const params = new URLSearchParams(location.hash.split("?")[1] || "");
     const r = await api("/api/report?" + params);
@@ -411,6 +420,7 @@
     $("r-last").innerHTML = opts;
     $("r-first").value = r.first;
     $("r-last").value = r.last;
+    drawMonths(r.months_available, r.first, r.last);
     $("r-refunds-by").value = r.refunds_by;
     $("r-gross").value = r.gross;
     if (!r.follows_rules) $("rule-test").open = true;

@@ -34,8 +34,12 @@
           <p class="muted lede">Gross sales, refunds and net sales by month and customer segment. Fixed, reviewed SQL, no model involved.</p>
         </header>
         <form class="report-controls" id="report-form">
-          <label>From<select id="r-first"></select></label>
-          <label>To<select id="r-last"></select></label>
+          <div class="month-field">
+            <span class="field-label">Months</span>
+            <div class="month-pick" id="r-months" role="group" aria-label="Months to show"></div>
+            <span class="pick-hint" id="r-pick-hint">Pick one month, or two to show everything between them.</span>
+          </div>
+          <select id="r-first" hidden></select><select id="r-last" hidden></select>
           <details class="inline-fold rule-test" id="rule-test">
             <summary>Test a different rule</summary>
             <p class="muted">See which figures would move if a company rule were read differently. Changed figures turn red, with the rule figure underneath.</p>
@@ -123,7 +127,6 @@
 
       <div id="investigation" hidden>
         <section class="strip" id="kpis" aria-label="Key figures"></section>
-        <p class="definition">Net sales = gross sales − refunds. A refund counts in the month it was issued, even when the order is older. <a href="#data">Company rules</a></p>
 
         <section class="story">
           <div class="panel">
@@ -141,8 +144,9 @@
           </div>
         </details>
 
-        <section class="card" id="facts-card">
-          <div class="grid-2">
+        <details class="fold" id="facts-card">
+          <summary><span><b>Findings</b> <span class="fold-sub" id="facts-sub"></span></span><span class="fold-hint">Show</span></summary>
+          <div class="grid-2 fold-body">
             <div>
               <div class="eyebrow">What the data shows</div>
               <ul class="facts" id="facts"></ul>
@@ -156,7 +160,7 @@
               </details>
             </div>
           </div>
-        </section>
+        </details>
 
         <section class="card" id="evidence-section">
           <div class="evidence-head">

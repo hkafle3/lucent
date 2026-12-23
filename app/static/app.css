@@ -83,7 +83,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .rail-item:hover { background: rgba(16, 20, 28, .045); }
 .rail-item.active { background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(16, 20, 28, .05); }
-.rail-item.child { margin-left: 18px; }
+.rail-item.child { margin-left: 12px; border-left: 2px solid var(--sky); border-radius: 0 8px 8px 0; padding-left: 10px; }
 .rail-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rail-mode { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: .12em; color: var(--soft); margin-top: 2px; }
 
@@ -187,7 +187,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .panel { min-width: 0; display: flex; flex-direction: column; }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .section-title { font-size: 16px; font-weight: 500; margin: 10px 0 20px; letter-spacing: -0.01em; line-height: 1.4; }
-.bridge svg { width: 100%; max-width: 760px; height: auto; display: block; }
+.bridge svg { width: 100%; max-width: 560px; height: auto; display: block; }
 .bridge text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
 .bridge .cap { font-size: 13px; fill: var(--muted); }
 .bridge .val { font-size: 16px; font-weight: 600; fill: var(--ink); }
@@ -195,8 +195,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .bridge .on { fill: #12345F; }
 .bridge .cap.on { fill: #2B4F80; }
 .bridge .period { font-size: 14px; font-weight: 500; fill: var(--ink); }
-.bridge .chg { font-size: 15px; font-weight: 500; }
-.bridge .chg.lead { font-weight: 700; font-size: 16px; }
 .footnote { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
 
 .map { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
@@ -292,6 +290,8 @@ pre.sql {
   .main { padding: 24px 20px 64px; }
   .title { font-size: 30px; }
   .title.long { font-size: 24px; }
+  .month-pick { display: grid; }
+  .month { padding: 9px 2px; font-size: 13px; white-space: nowrap; min-width: 0; }
   .menu-list { left: auto; right: 0; max-width: calc(100vw - 48px); }
   .fold-hint { white-space: nowrap; }
   .saved > summary { pointer-events: auto; cursor: pointer; }
@@ -312,8 +312,6 @@ pre.sql {
 .saved[open] { flex: 1; }
 .rail-group { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); padding: 14px 8px 4px; }
 .title.long { font-size: 34px; line-height: 1.2; }
-.definition { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
-.definition a { color: var(--accent); }
 .rail-new {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px; margin-bottom: 8px;
   border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff;
@@ -331,6 +329,22 @@ pre.sql {
 .lede { margin: 8px 0 0; max-width: 60ch; }
 #r-note { margin-top: 14px; }
 .rule-test { flex-basis: 100%; }
+.month-field { display: flex; flex-direction: column; gap: 8px; flex-basis: 100%; }
+.field-label { font-size: 13px; color: var(--muted); }
+.month-pick { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 100%; }
+.month {
+  font: inherit; font-size: 14px; padding: 9px 16px; cursor: pointer; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--border); margin-left: -1px;
+  transition: background .15s var(--ease);
+}
+.month:first-child { border-radius: 10px 0 0 10px; margin-left: 0; }
+.month:last-child { border-radius: 0 10px 10px 0; }
+.month:hover { background: rgba(155, 199, 253, .18); }
+.month.in { background: rgba(155, 199, 253, .35); border-color: var(--sky); position: relative; z-index: 1; }
+.month.start, .month.end { background: var(--sky); color: #12345F; font-weight: 600; }
+.month.pending { outline: 2px solid var(--accent); outline-offset: -2px; }
+.month:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 2; position: relative; }
+.pick-hint { font-size: 12px; color: var(--soft); }
 .rule-test .report-controls { margin-top: 12px; }
 .coverage { font-size: 12px; margin: 14px 0 0; }
 .report-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 24px; }
