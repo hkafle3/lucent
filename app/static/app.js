@@ -136,7 +136,9 @@
     $("investigation").hidden = true;
     $("meta-row").hidden = true;
     $("stop-note").hidden = true;
-    $("headline").textContent = "Ask what changed in sales.";
+    // The new-question page is just the question box, sitting low on the page like a chat box.
+    $("headline").textContent = "";
+    $("top").classList.add("empty-page");
     $("asked").hidden = true;
     $("run-head").classList.add("no-rule");
     for (const id of ["followup-btn", "export-menu"]) $(id).hidden = true;
@@ -243,40 +245,63 @@
     return !!(parent && SALES.test(parent.question) && /\b(break|split|by|segment|per)\b/i.test(run.question));
   }
 
-  // The result of the query the answer's first finding cites: a single row as figures, more as a table.
+  // Questions that are not about sales get a chart of the query result their answer rests on
+  // (the query the first finding cites). It shows one figure at a time: the bars are buttons,
+  // hovering or clicking one brings it forward and names it above the chart. It opens on the
+  // figure the question asks about. When the result has several number columns, a toggle
+  // switches the chart between them.
+  const words = (s) => String(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const MONTHS = { jan: "Jan", feb: "Feb", mar: "Mar", apr: "Apr", may: "May", jun: "Jun", jul: "Jul", aug: "Aug", sep: "Sep", oct: "Oct", nov: "Nov", dec: "Dec" };
+  const nice = (c) => cap(words(c.replace(/_cents$/, "")).map((w) => MONTHS[w] || (w === "not" ? "but not" : w)).join(" "));
+  function relevance(name, question) {
+    const q = words(question), hits = words(name).map((t) => q.findIndex((w) => w === t || (t.length >= 3 && w.startsWith(t))));
+    const found = hits.filter((h) => h >= 0);
+    return found.length + (found.every((h, k) => !k || h > found[k - 1]) ? 0.5 : 0);
+  }
   function renderAnswerData(run, report, sales) {
     const box = $("answer-data");
     const id = !sales && report && report.facts && report.facts[0] && report.facts[0].source_query;
     const q = id && (run.attempts || []).find((a) => a.id === id && a.status === "ok" && a.rows.length);
-    box.hidden = !q;
-    if (!q) { box.innerHTML = ""; return; }
-    const label = (c) => cap(c.replace(/_cents$/, "").replace(/_/g, " "));
-    // Bars come straight from that result: one row gives a bar per figure; several rows give a bar
-    // per row, labelled by its first text column and sized by its first number column.
-    let bars = [];
-    if (q.rows.length === 1) bars = q.columns.map((c, i) => [label(c), q.rows[0][i], c]).filter((b) => typeof b[1] === "number");
-    else {
-      const t = q.columns.findIndex((c, i) => typeof q.rows[0][i] !== "number");
-      const n = q.columns.findIndex((c, i) => typeof q.rows[0][i] === "number");
-      if (n >= 0) bars = q.rows.slice(0, 12).map((r) => [t >= 0 ? String(r[t]) : "", r[n], q.columns[n]]);
-    }
-    box.innerHTML = `<div class="answer-head"><span class="kpi-label">${esc(cap(q.purpose))}${src(q.id)}</span></div>`
-      + (bars.length ? `<div class="bridge answer-chart">${simpleBars(bars)}</div>` : "");
-  }
-  function simpleBars(bars) {
-    const bw = 64, gap = 36, H = 240, top = 28, bottom = 44;
-    const W = Math.max(320, bars.length * (bw + gap) + gap);
-    const max = Math.max(...bars.map((b) => b[1]), 1);
-    const y = (v) => top + (H - top - bottom) * (1 - v / max);
-    let svg = `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(bars.map((b) => `${b[0]}: ${b[1]}`).join(", "))}">`;
-    svg += `<line x1="0" x2="${W}" y1="${H - bottom}" y2="${H - bottom}" stroke="var(--border)"/>`;
-    bars.forEach(([name, v, col], i) => {
-      const x = gap + i * (bw + gap), h = Math.max(H - bottom - y(v), v ? 2 : 0);
-      svg += `<rect x="${x}" y="${H - bottom - h}" width="${bw}" height="${h}" rx="8" fill="var(--sky)"/>`;
-      svg += `<text class="val" x="${x + bw / 2}" y="${H - bottom - h - 8}" text-anchor="middle">${/_cents$/.test(col) ? usd(v) : esc(String(v))}</text>`;
-      svg += `<text class="cap" x="${x + bw / 2}" y="${H - bottom + 20}" text-anchor="middle">${esc(name.length > 16 ? name.slice(0, 15) + "…" : name)}</text>`;
-    });
-    return svg + "</svg>";
+    const nums = q ? q.columns.map((c, i) => i).filter((i) => typeof q.rows[0][i] === "number") : [];
+    box.hidden = !nums.length;
+    if (!nums.length) { box.innerHTML = ""; return; }
+    const one = q.rows.length === 1;
+    const t = q.columns.findIndex((c, i) => typeof q.rows[0][i] !== "number");
+    // Open on the number the question names; with no match, on money (a _cents column).
+    const score = (i) => relevance(q.columns[i], run.question) + (/_cents$/.test(q.columns[i]) ? 0.25 : 0);
+    let measure = nums.reduce((b, i) => (score(i) > score(b) ? i : b), nums[0]);
+    const items = () => one
+      ? nums.map((i) => ({ name: nice(q.columns[i]), col: q.columns[i], v: q.rows[0][i] }))
+      : q.rows.slice(0, 12).map((r) => ({ name: t >= 0 ? String(r[t]) : "", col: q.columns[measure], v: r[measure] }));
+    let list = items();
+    const best = () => one
+      ? list.reduce((b, it, k) => (relevance(it.col, run.question) > relevance(list[b].col, run.question) ? k : b), 0)
+      : list.reduce((b, it, k) => (it.v > list[b].v ? k : b), 0);
+    let sel = best();
+    const fmt = (it) => (/_cents$/.test(it.col) ? usd(it.v) : esc(it.v.toLocaleString()));
+    const draw = () => {
+      const max = Math.max(...list.map((it) => it.v), 1);
+      box.innerHTML = `<div class="ichart">
+        <div class="pick"><span class="pick-name" id="pick-name"></span><span class="pick-val" id="pick-val"></span>${src(q.id)}</div>
+        ${!one && nums.length > 1 ? `<div class="seg ichart-measure">${nums.map((i) => `<button type="button" data-m="${i}" class="month ${i === measure ? "start" : ""}">${esc(nice(q.columns[i]))}</button>`).join("")}</div>` : ""}
+        <div class="ibars">${list.map((it, k) => `<button type="button" class="ibar" data-i="${k}" title="${esc(it.name)}: ${fmt(it)}">
+          <span class="ibar-track"><span class="ibar-fill" style="--h:${(it.v / max) * 100}%"></span></span>
+          <span class="ibar-name">${esc(it.name)}</span></button>`).join("")}</div></div>`;
+      show(sel);
+    };
+    const show = (k) => {
+      box.querySelectorAll(".ibar").forEach((b) => b.classList.toggle("on", +b.dataset.i === k));
+      $("pick-name").textContent = list[k].name;
+      $("pick-val").innerHTML = fmt(list[k]);
+    };
+    box.onmouseover = (e) => { const b = e.target.closest(".ibar"); if (b) show(+b.dataset.i); };
+    box.onmouseleave = () => show(sel);
+    box.onclick = (e) => {
+      const b = e.target.closest(".ibar"), m = e.target.closest("[data-m]");
+      if (b) { sel = +b.dataset.i; show(sel); }
+      if (m) { measure = +m.dataset.m; list = items(); sel = best(); draw(); }
+    };
+    draw();
   }
 
   function renderStrip(run, periods, two) {
@@ -728,6 +753,7 @@
     const id = (location.hash.match(/run=([\w-]+)/) || [])[1];
     const view = location.hash.startsWith("#report") ? "report" : location.hash === "#data" ? "data" : "run";
     showView(view);
+    $("top").classList.remove("empty-page");
     try {
       if (view !== "run" && !runs.length) await refreshRail();
       if (view === "report") return await loadReport();
