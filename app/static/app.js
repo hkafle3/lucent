@@ -105,7 +105,7 @@
     }
     if (del) {
       const r = runs.find((x) => x.id === del.dataset.del);
-      if (!r || !confirm(`Delete "${r.question}"?\n\nThis removes its saved file. Follow-ups under it stay, as their own entries.`)) return;
+      if (!r) return;
       try {
         await api(`/api/runs/${r.id}`, { method: "DELETE" });
       } catch (err) { return banner(err.message, "error"); }

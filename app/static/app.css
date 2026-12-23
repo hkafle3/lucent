@@ -448,3 +448,12 @@ tr.seg-row td { color: var(--muted); }
 
 .below-table { margin-top: 8px; }
 .below-table .rule-test { margin-top: 12px; }
+
+/* How we got this: folded to its title and query bar, + on the right */
+details.evidence > summary { list-style: none; cursor: pointer; align-items: center; margin-bottom: 0; }
+details.evidence > summary::-webkit-details-marker { display: none; }
+details.evidence > summary .section-title { margin: 0; }
+details.evidence > summary .attempts { margin-left: auto; }
+details.evidence > summary::after { content: "+"; color: var(--accent); font-size: 18px; line-height: 1; margin-left: 16px; }
+details.evidence[open] > summary::after { content: "−"; }
+details.evidence[open] > summary { margin-bottom: 12px; }
