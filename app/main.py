@@ -16,6 +16,15 @@ load_dotenv(store.ROOT / ".env")
 app = FastAPI(title="Lucent")
 
 
+@app.middleware("http")
+async def no_stale_pages(request, call_next):
+    """Make the browser check for a newer page, script or style on every load, so edits show at once."""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 class Ask(BaseModel):
     question: str
     parent_id: str | None = None
