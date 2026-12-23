@@ -376,8 +376,8 @@
         t.textContent = FOLLOW_UPS[suggestAt % FOLLOW_UPS.length];
         t.classList.remove("out"); t.classList.add("in");
         requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove("in")));
-      }, 260);
-    }, 3200);
+      }, 180);
+    }, 1800);
   }
   $("question").addEventListener("input", () => { $("suggest").hidden = !followMode || !!$("question").value; });
   $("question").addEventListener("keydown", (e) => {
@@ -531,7 +531,7 @@
     const m = b.dataset.month;
     if (pickStart === null) { pickStart = m; $("r-first").value = m; $("r-last").value = m; }
     else { [$("r-first").value, $("r-last").value] = [pickStart, m].sort(); pickStart = null; }
-    $("report-form").dispatchEvent(new Event("change"));
+    $("report-form").dispatchEvent(new Event("change", { bubbles: true }));
   });
 
   // Two-way choices as a row of buttons. The hidden select keeps the value, so the form logic is unchanged.
@@ -619,7 +619,7 @@
       + r.rows.map((x) => `<tr><td>${x.month}</td><td>${esc(x.segment)}</td>${fields.map((f) => `<td>${x[f].toLocaleString("en-US")}</td>`).join("")}</tr>`).join("") + "</tbody></table>";
   }
 
-  $("report-form").addEventListener("change", (e) => {
+  $("report-view").addEventListener("change", (e) => {
     // Keep From on or before To: moving one past the other moves both.
     if ($("r-first").value > $("r-last").value) {
       if (e.target.id === "r-first") $("r-last").value = $("r-first").value;

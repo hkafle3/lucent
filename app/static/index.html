@@ -39,6 +39,10 @@
             <div class="month-pick" id="r-months" role="group" aria-label="Months to show"></div>
           </div>
           <select id="r-first" hidden></select><select id="r-last" hidden></select>
+        </form>
+        <p class="stop-note" id="r-note" hidden></p>
+        <div class="card"><div class="table-wrap" id="r-table"></div></div>
+        <div class="below-table">
           <details class="inline-fold rule-test" id="rule-test">
             <summary>Test a different rule</summary>
             <p class="muted">See which figures would move if a company rule were read differently. Changed figures turn red, with the rule figure underneath.</p>
@@ -55,10 +59,8 @@
                 </select></label>
             </div>
           </details>
-        </form>
         <p class="muted coverage" id="r-coverage"></p>
-        <p class="stop-note" id="r-note" hidden></p>
-        <div class="card"><div class="table-wrap" id="r-table"></div></div>
+        </div>
         <details class="fold">
           <summary><span>SQL and raw result</span><span class="fold-hint">Show</span></summary>
           <div class="fold-body"><pre class="sql" id="r-sql"></pre><div class="table-wrap" id="r-raw"></div></div>
