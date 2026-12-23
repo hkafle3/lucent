@@ -1,16 +1,16 @@
 # AI workflow used during this exercise
 
-> Items marked **TO CONFIRM** need the candidate's own check before submission (tool versions and user-level settings are on the candidate's machine, not in this repo).
+> Items marked **TO CONFIRM** need the candidate's own check before submission.
 
 ## Tools and models
 
 **Development time**
-- **Claude Code**, desktop app. Most of the work ran in a local session on the candidate's Mac. The later part ran in a Claude Code cloud session on the same GitHub repo, so the work could continue with the laptop closed. Version: 2.1.296.
+- **Claude Code**, desktop app. Most of the work ran in a local session on the candidate's Mac. The later part ran in a Claude Code cloud session on the same GitHub repo, so the work could continue with the laptop closed. Version: 2.1.296 on the Mac. The cloud session ran Claude Code 2.1.357.
 - Model: the Claude model set in Claude Code (named in `docs/prompts/02-ui-redesign.md`). No temperature or output settings were changed. Exact ID: **TO CONFIRM**.
 - **prompt-master** skill: used once, to write the UI redesign prompt (`docs/prompts/02-ui-redesign.md`).
 - Browser preview: `.claude/launch.json` serves the static page so Claude Code's preview pane could show it.
 
-- **generate-assignment-data** skill from the starter pack: not installed. The extra rows were written by hand with Claude Code (`data/README.md`). Whether its instructions were pasted into a prompt: **TO CONFIRM**.
+- **generate-assignment-data** skill from the starter pack: **not used**. The candidate read it but didn't install it or paste it into a prompt. The extra rows were written by hand with Claude Code (`data/README.md`), following the same rules from `domain.md`.
 - **application-humanizer** skill: used on the README and the slide deck, to keep the wording plain.
 - **OpenAI Codex**, as a second agent to check the finished work (see "Cross-agent verification" below). Exact app version not shown. Access: workspace-write, so it could read and edit the project files. It changed none: after its run the tracked files matched the beta branch.
 
@@ -30,7 +30,14 @@
 
 All of these are at their normal paths and in Git history, so earlier versions can be restored with `git log -- <path>` and `git checkout <commit> -- <path>`.
 
-**User-level configuration:** not copied. Personal connectors on the account (Gmail, Google Drive, Docs, Sheets, Slides) were available but **not used** for this exercise. Other user-level skills, hooks and permission settings: **TO CONFIRM** which, if any, applied. The project-level permissions are saved, as listed above.
+**User-level configuration:** checked by the candidate in the Claude Code desktop settings. Nothing was copied, since none of it holds exercise rules.
+- Permission mode auto in the cloud session. Bypass permissions mode off. Local sandbox off.
+- Remote Control on, with the Desktop folder (which holds this project) shared, so the cloud session could run commands on the Mac. Cloud sessions are allowed to use the computer.
+- A cloud environment named `provectus-data-investigator` with limited network access. Its one added host, `ocor.ai`, let the session read the slide design guide the candidate chose.
+- Personal instructions hold general preferences on how Claude should respond, not exercise rules, so they are not copied.
+- Claude Code memory was on. One note was saved during the exercise, that the candidate wants simplicity in the UI and docs, with a short document first and the detail in a separate file. That shaped the short README with `docs/details.md` beside it.
+- Personal connectors on the account (Gmail, Google Drive, Docs, Sheets, Slides) were available but **not used**.
+- User-level hooks in `~/.claude/settings.json`: **TO CONFIRM**.
 
 No hooks, subagent definitions or MCP servers were written for this project.
 

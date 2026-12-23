@@ -25,11 +25,12 @@ Times are in EST. The 8-hour budget covers everything: reading, data, build, doc
 | 2026-12-22 | 18:15 | 18:45 | 0 | **Break (not counted)** | No session activity |
 | 2026-12-22 | 18:45 | 21:45 | 180 | Beta testing of the UI from the candidate's screenshot reviews: answer page, charts that answer the question, colour rules, monthly report removed and then restored | commits 7babee2 to fcb9562 |
 | 2026-12-22 | 21:45 | 22:55 | 70 | Testing: 15 live investigations checked against separate SQL, six display bugs fixed, cross-agent check with Codex | commits 4602719 to f6dc220 |
+| 2026-12-23 | | | 30 | Review of the final repository, documents and slide deck before submission | candidate's estimate |
 
-**Total for the candidate: 430 minutes (7 h 10 min)**
+**Total for the candidate: 460 minutes (7 h 40 min)**, within the eight-hour limit
 
 | Date | Start | End | Minutes | Work done by Claude Code while the candidate was away | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 | 22:55 | 23:07 | 13 | Fixes from the Codex check, merge to main, documentation, README screenshots, slide deck | commits 2fd73aa onward |
+| 2026-12-22 | 22:55 | 2026-12-23 01:41 | 166 | Fixes from the Codex check, merge to main, documentation, README screenshots, slide deck and its rework, submission checklist | commits 2fd73aa onward |
 
-The second table is agent time with no one at the keyboard. It is listed so the record is complete, and it is not counted in the candidate's total. The candidate's own review of that work, before submission, still needs adding: **TO CONFIRM**.
+The second table is agent time with no one at the keyboard. It is listed so the record is complete, and it is not counted in the candidate's total. The candidate's review of that work is the 30-minute row in the first table. It is an estimate, since the review happened between other tasks and was not clocked.

@@ -3,7 +3,7 @@
     "development_tools_and_models": {
       "status": "used",
       "files": [],
-      "notes": "Claude Code desktop app 2.1.296, local session then cloud session on the same repo. Model ID: TO CONFIRM by candidate. No parameters changed. OpenAI Codex used once as a second agent to audit the finished work (workspace-write access, no files changed)."
+      "notes": "Claude Code desktop app 2.1.296 (Mac) and 2.1.357 (cloud session), local session then cloud session on the same repo. Model ID: TO CONFIRM by candidate. No parameters changed. OpenAI Codex used once as a second agent to audit the finished work (workspace-write access, no files changed)."
     },
     "plugins_and_extensions": {
       "status": "not-used",
@@ -24,7 +24,7 @@
       "files": [
         "docs/prompts/02-ui-redesign.md"
       ],
-      "notes": "prompt-master skill, used once to write the UI redesign prompt. application-humanizer skill, used on the README and the slide deck. No project skills created. The starter pack's generate-assignment-data skill was not installed. Whether its instructions were used in a prompt: TO CONFIRM by candidate."
+      "notes": "prompt-master skill, used once to write the UI redesign prompt. application-humanizer skill, used on the README and the slide deck. No project skills created. The starter pack's generate-assignment-data skill was read but not used: not installed and not pasted into a prompt."
     },
     "agent_instructions_and_subagents": {
       "status": "used",
@@ -62,7 +62,7 @@
         "ai-workflow/.env.example",
         "ai-workflow/claude-settings.local.json"
       ],
-      "notes": "Variable names only. Project-level Claude Code permissions: a copy of .claude/settings.local.json is saved as ai-workflow/claude-settings.local.json. It lists the commands Claude Code could run without asking and holds no secrets. The original is excluded from Git on the candidate's machine, as Claude Code's local settings usually are. User-level permission settings: TO CONFIRM."
+      "notes": "Variable names only. Project-level Claude Code permissions: a copy of .claude/settings.local.json is saved as ai-workflow/claude-settings.local.json. It lists the commands Claude Code could run without asking and holds no secrets. The original is excluded from Git on the candidate's machine, as Claude Code's local settings usually are. User-level settings, checked by the candidate: auto permission mode in the cloud session, bypass mode off, local sandbox off, Remote Control on for the Desktop folder, cloud environment provectus-data-investigator with limited network access plus ocor.ai. Not copied, since they hold no exercise rules. User-level hooks: TO CONFIRM."
     }
   },
   "configuration_records": [
@@ -146,6 +146,30 @@
       "used_during": "Beta testing and syncing reviewed changes onto the candidate's Mac",
       "status": "used",
       "redactions": []
+    },
+    {
+      "name": "generate-assignment-data skill",
+      "category": "skills",
+      "purpose": "Starter pack skill for extending the fictional data",
+      "original_path_or_scope": "client-ai-starter-pack/skills/generate-assignment-data/SKILL.md",
+      "saved_path": "",
+      "version_or_commit": "starter pack as supplied",
+      "used_during": "read during data preparation",
+      "status": "not-used",
+      "redactions": []
+    },
+    {
+      "name": "Claude Code memory note",
+      "category": "prompts_and_rules",
+      "purpose": "Remembered preference for simple UI and docs, with a short document first and details in a separate file",
+      "original_path_or_scope": "Claude Code memory, user level",
+      "saved_path": "",
+      "version_or_commit": "saved 2026-12-22",
+      "used_during": "README and documentation",
+      "status": "not-exportable",
+      "redactions": [
+        "Kept in the account's Claude Code memory, not a file in this repo. Its content is summarised in ai-workflow/README.md."
+      ]
     }
   ],
   "replay_command": ".venv/bin/python -m app.cli replay <run_id>",
