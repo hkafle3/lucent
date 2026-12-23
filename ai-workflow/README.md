@@ -37,7 +37,7 @@ All of these are at their normal paths and in Git history, so earlier versions c
 - Personal instructions hold general preferences on how Claude should respond, not exercise rules, so they are not copied.
 - Claude Code memory was on. One note was saved during the exercise, that the candidate wants simplicity in the UI and docs, with a short document first and the detail in a separate file. That shaped the short README with `docs/details.md` beside it.
 - Personal connectors on the account (Gmail, Google Drive, Docs, Sheets, Slides) were available but **not used**.
-- User-level hooks in `~/.claude/settings.json`: **TO CONFIRM**.
+- User-level hooks: none applied to this project, checked by the candidate.
 
 No hooks, subagent definitions or MCP servers were written for this project.
 
