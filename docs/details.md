@@ -13,7 +13,7 @@ Python 3.10 or later (tested on 3.13).
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q                       # 36 tests, no API key needed
+.venv/bin/python -m pytest -q                       # 45 tests, no API key needed
 .venv/bin/python -m uvicorn app.main:app --port 8000
 ```
 
