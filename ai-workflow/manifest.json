@@ -24,7 +24,7 @@
       "files": [
         "docs/prompts/02-ui-redesign.md"
       ],
-      "notes": "prompt-master skill, used once to write the UI redesign prompt. application-humanizer skill, used on the README and the slide deck. No project skills created."
+      "notes": "prompt-master skill, used once to write the UI redesign prompt. application-humanizer skill, used on the README and the slide deck. No project skills created. The starter pack's generate-assignment-data skill was not installed. Whether its instructions were used in a prompt: TO CONFIRM by candidate."
     },
     "agent_instructions_and_subagents": {
       "status": "used",
@@ -137,5 +137,6 @@
     }
   ],
   "replay_command": ".venv/bin/python -m app.cli replay <run_id>",
-  "workflow_example_path": "ai-workflow/README.md#one-workflow-example"
+  "workflow_example_path": "ai-workflow/README.md#one-workflow-example",
+  "candidate_corrections_path": "ai-workflow/corrections.md"
 }

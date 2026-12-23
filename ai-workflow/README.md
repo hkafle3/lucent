@@ -10,6 +10,7 @@
 - **prompt-master** skill: used once, to write the UI redesign prompt (`docs/prompts/02-ui-redesign.md`).
 - Browser preview: `.claude/launch.json` serves the static page so Claude Code's preview pane could show it.
 
+- **generate-assignment-data** skill from the starter pack: not installed. The extra rows were written by hand with Claude Code (`data/README.md`). Whether its instructions were pasted into a prompt: **TO CONFIRM**.
 - **application-humanizer** skill: used on the README and the slide deck, to keep the wording plain.
 - **OpenAI Codex**, as a second agent to check the finished work (see "Cross-agent verification" below). Exact app version not shown. Access: workspace-write, so it could read and edit the project files. It changed none: after its run the tracked files matched the beta branch.
 
@@ -34,13 +35,17 @@ No hooks, subagent definitions or MCP servers were written for this project.
 
 ## One workflow example
 
-**Instruction:** extend the dataset so August to September has a clear story, and compute the expected results *independently of the app*.
+**Instruction:** build the answer page so a sales lead sees the result at once.
 
-**Configuration that shaped it:** `CLAUDE.md` says expected results are "computed independently of the application (by script or by hand), never from the app's output", and that the seed rows stay unchanged.
+**Configuration that shaped it:** `CLAUDE.md` says to work in stages and stop after each one for the candidate to review. `docs/design-notes.md` holds the simplicity principles the page was cut against.
 
-**How it was checked:** `data/compute_expected.py` sums the JSON rows in plain Python, no SQL, and first re-derives the supplied seed results and stops if they differ. The August and September totals were then added up by hand in `data/README.md`.
+**How it was checked:** the candidate reviewed screenshots of the running app after each change.
 
-**Correction:** the first hand total for all orders in RC4 was 162,500 cents. Rechecking against the row list gave 233,500, and `data/reference-cases.json` was fixed before any app code relied on it. `python -m app.cli check` now confirms that figure against the database (`docs/check-results.md`, RC4).
+**Correction:** the candidate saw that the answer used blue throughout and nothing stood out. Their instruction was to "only color the part that is the most impactful... if it fell make it red, if it grew make it green" (`c3c75e2`). They then made it a rule for every answer: "growth is green, decline is red, default is blue", with more than one figure coloured where needed (`23940c4`, `7a6926d`). The saved runs were reviewed against that rule in testing, and the Codex audit later found one case still grey, which was fixed (`2fd73aa`).
+
+[`corrections.md`](corrections.md) lists the candidate's other corrections, each with its commit.
+
+**A correction Claude Code made itself:** in the data stage, its first hand total for all orders in RC4 was 162,500 cents. Rechecking against the row list gave 233,500, and `data/reference-cases.json` was fixed before any app code relied on it. `python -m app.cli check` now confirms that figure against the database (`docs/check-results.md`, RC4).
 
 ## Cross-agent verification
 
@@ -69,7 +74,7 @@ Fixing these turned up two more: a quarter total charted as a fourth month, and 
 
 **Written by the model inside the app:** the answers in `runs/`. Runs marked LIVE are saved real responses, and SIMULATED runs have hand-written responses.
 
-**The candidate's part:** the requirements and their order, every design decision (what to cut, the colour rules, keeping the monthly report), screenshot reviews at each stage of beta testing, the live runs on their own account, and the choice to bring in a second agent.
+**The candidate's part:** the requirements and their order, every design decision (what to cut, the colour rules, keeping the monthly report), screenshot reviews at each stage of beta testing, the live runs on their own account, and the choice to bring in a second agent. [`corrections.md`](corrections.md) lists each correction and the commit that made it.
 
 **Kept out of the repo:** the Codex audit notes and screenshots (`AUDIT_HANDOFF.md`, `audit-screenshots/`). They stay on the candidate's machine.
 
