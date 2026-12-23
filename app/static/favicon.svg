@@ -1,7 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
-  <rect x="3" y="15" width="4" height="9" rx="1.5" fill="#10141C" opacity=".35"/>
-  <rect x="10" y="9" width="4" height="15" rx="1.5" fill="#10141C" opacity=".6"/>
-  <rect x="17" y="13" width="4" height="11" rx="1.5" fill="#10141C"/>
-  <circle cx="20" cy="6.5" r="3.8" fill="none" stroke="#10141C" stroke-width="1.8"/>
-  <line x1="22.8" y1="9.3" x2="25.5" y2="12" stroke="#10141C" stroke-width="1.8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#F1C76A"/>
+      <stop offset=".55" stop-color="#FF9F7A"/>
+      <stop offset="1" stop-color="#F0718F"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#g)" stroke="url(#g)" stroke-width="1.4" stroke-linejoin="round">
+    <polygon points="5.84,20.36 10.96,4.00 4.07,2.79 3.28,19.91"/>
+    <polygon points="10.28,23.56 27.04,10.62 21.38,4.96 8.44,21.72"/>
+    <polygon points="12.09,28.72 29.21,27.93 28.00,21.04 11.64,26.16"/>
+  </g>
 </svg>
