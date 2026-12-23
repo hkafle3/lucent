@@ -221,7 +221,7 @@
     const plain = report ? report.headline.replace(/\s*\([^)]*\)/g, "") : "No report was produced.";
     const headline = esc(plain);
     $("headline").classList.remove("long"); // every answer at the same size
-    const finalHtml = markHeadline(headline);
+    const finalHtml = markHeadline(headline, aboutSales(run));
     typeHeadline(run.id, plain, finalHtml);
     $("mode-badge").textContent = run.mode;
     $("mode-badge").className = "badge " + run.mode;
@@ -259,12 +259,13 @@
 
   // Colour the one part of the answer that matters most: red when it went down, green when it
   // went up, blue when the answer is neither (such as "None").
-  const DOWN = /\b(fell|fall|falling|dropped|drop|declined|decline|decreased|lower|lost|less)\b/i;
+  const DOWN = /\b(fell|fall|falling|dropped|drop|declined|decline|decreased|lower|lost|less|down)\b/i;
   const UP = /\b(rose|rise|rising|grew|growth|increased|increase|higher|gained|more)\b/i;
-  function markHeadline(html) {
+  function markHeadline(html, sales = true) {
     const AMT = "\\$[\\d,]+(?:\\.\\d{2})?";
     const marks = [];
     const tone = (txt, before) => {
+      txt = txt.replace(/\b(more|less|fewer) than\b/gi, "");   // "more than one refund" is a count, not a change
       const d = DOWN.test(txt) ? -1 : UP.test(txt) ? 1 : 0;
       return d === 0 ? null : (d < 0) !== /refund/i.test(before) ? "down" : "up";  // more refunds is bad news
     };
@@ -273,9 +274,16 @@
     if (lead) marks.push([0, lead[1].length, tone(lead[1], "") || "key"]);
     // Each clause: every "fell $X" / "rose only $X" gets its colour; otherwise its first amount takes
     // the clause's direction (or the sentence's). "from $X to $Y" details stay plain.
+    // "$115.00, up from $15.00": the figure before "up from" or "down from" is the one that moved.
+    for (const m of html.matchAll(new RegExp(`(${AMT})([^$;]{0,40}?),?\\s+(up|down) from \\$`, "gi"))) {
+      const sentenceStart = html.lastIndexOf(";", m.index) + 1;
+      const k = tone(m[3] === "up" ? "rose" : "fell", html.slice(sentenceStart, m.index));
+      marks.push([m.index, m[1].length, k]);
+    }
     let sentence = null, at = 0;
     for (const clause of html.split(/(?<=[,;])/)) {
-      const verbs = [...clause.matchAll(new RegExp(`\\b(fell|dropped|declined|decreased|rose|grew|increased)\\s+(?:only\\s+|by\\s+)?${AMT}`, "gi"))];
+      if (/^\s*(up|down) from\b/i.test(clause)) { at += clause.length; continue; }
+      const verbs = [...clause.matchAll(new RegExp(`\\b(fell|dropped|declined|decreased|down|rose|grew|increased|up)\\s+(?:only\\s+|by\\s+)?${AMT}`, "gi"))];
       let from = 0;
       for (const v of verbs) {
         const k = tone(v[1], clause.slice(from, v.index));   // only the words for this figure
@@ -290,8 +298,19 @@
       at += clause.length;
     }
     if (!marks.length) {
-      const m = html.match(new RegExp(AMT)) || html.match(/(?<![\d-])(?!(?:19|20)\d\d\b)\d[\d,]*(?:\.\d+)?%?(?![\d-])/);
+      // With no rise or fall, a stated total is the answer; otherwise the first figure is.
+      const tot = html.match(new RegExp(`\\b(?:total|overall)\\b(?: of| was| is|:)?\\s+(${AMT})`, "i"));
+      if (tot) { const i = tot.index + tot[0].length - tot[1].length; return html.slice(0, i) + `<span class="accent key">${tot[1]}</span>` + html.slice(i + tot[1].length); }
+      // A question about counts (orders, customers) keys on the first count; a sales question on the first amount.
+      const NUM = /(?<![\w.$-])(?!(?:19|20)\d\d\b)\d[\d,]*(?:\.\d+)?%?(?![\w-])/;
+      const m = sales ? html.match(new RegExp(AMT)) || html.match(NUM) : html.match(NUM) || html.match(new RegExp(AMT));
       if (m) marks.push([m.index, m[0].length, "key"]);
+    } else {
+      // The answer's own figure comes first. If it moved neither way, it is still the key figure.
+      const first = html.match(new RegExp(AMT));
+      const before = first ? html.slice(0, first.index) : "";
+      if (first && marks.every(([i]) => i > first.index) && !/\bfrom\s*$/i.test(before) && !/\bfrom\s+\$[\d,.]+\s+to\s+$/.test(html.slice(0, first.index)))
+        marks.push([first.index, first[0].length, "key"]);
     }
     return marks.sort((x, y) => y[0] - x[0]).reduce((h, [i, n, k]) =>
       h.slice(0, i) + `<span class="accent ${k}">${h.slice(i, i + n)}</span>` + h.slice(i + n), html);
@@ -356,9 +375,14 @@
   // switches the chart between them.
   const words = (s) => String(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   const MONTHS = { jan: "Jan", feb: "Feb", mar: "Mar", apr: "Apr", may: "May", jun: "Jun", jul: "Jul", aug: "Aug", sep: "Sep", oct: "Oct", nov: "Nov", dec: "Dec" };
-  const nice = (c) => cap(words(c.replace(/_cents$/, "")).map((w) => MONTHS[w] || (w === "not" ? "but not" : w)).join(" "));
+  const nice = (c) => cap(words(c.replace(/_(cents|dollars|usd)$/i, "")).flatMap((w) => (w === "aov" ? ["avg", "order", "value"] : [w])).map((w) => MONTHS[w] || (w === "not" ? "but not" : w)).join(" "));
+  // Short column names the model often uses, spelled out so they match the question's words.
+  const ALIAS = { aov: ["average", "order", "value"], avg: ["average"], pct: ["percent"], amt: ["amount"], qty: ["quantity"], rev: ["revenue"] };
+  // Money columns: cents when the name says so or is a known order or refund amount; dollars when it says dollars.
+  const CENTS = /(_cents$|^(aov|avg_order(_value)?|average_order_value|(min|max|avg|average)_(order|refund)(_value|_amount)?)$)/i;
+  const DOLLARS = /(_dollars|_usd)$/i;
   function relevance(name, question) {
-    const q = words(question), hits = words(name).map((t) => q.findIndex((w) => w === t || (t.length >= 3 && w.startsWith(t))));
+    const q = words(question), hits = words(name).flatMap((t) => ALIAS[t] || [t]).map((t) => q.findIndex((w) => w === t || (t.length >= 3 && w.startsWith(t))));
     const found = hits.filter((h) => h >= 0);
     return found.length + (found.every((h, k) => !k || h > found[k - 1]) ? 0.5 : 0);
   }
@@ -372,13 +396,18 @@
     const cited = [...new Set(((report && report.facts) || []).map((f) => f.source_query))];
     const q = sales ? null : cited.map((id) => ok.find((a) => a.id === id)).find(Boolean) || ok[ok.length - 1];
     // A chart where every value is zero says nothing, so it is left out.
-    const nums = q && q.rows.some((r) => numCols(q).some((i) => r[i])) ? numCols(q) : [];
+    // A dollars column that repeats a cents column is the same figure twice, so only one is kept.
+    const base = (c) => c.replace(/_(cents|dollars|usd)$/i, "");
+    const all = q ? numCols(q).filter((i) => !(DOLLARS.test(q.columns[i]) && numCols(q).some((j) => j !== i && base(q.columns[j]) === base(q.columns[i])))) : [];
+    let nums = q && q.rows.some((r) => all.some((i) => r[i])) ? all : [];
     box.hidden = !nums.length;
     if (!nums.length) { box.innerHTML = ""; return; }
     const one = q.rows.length === 1;
     const t = q.columns.findIndex((c, i) => typeof q.rows[0][i] !== "number");
     // Open on the number the question names; with no match, on money (a _cents column).
-    const score = (i) => relevance(q.columns[i], run.question) + (/_cents$/.test(q.columns[i]) ? 0.25 : 0);
+    const score = (i) => relevance(q.columns[i], run.question) + (CENTS.test(q.columns[i]) || DOLLARS.test(q.columns[i]) ? 0.25 : 0);
+    // At most five measures to switch between: the ones closest to the question, in the query's order.
+    if (nums.length > 5) { const top = nums.slice().sort((x, y) => score(y) - score(x)).slice(0, 5); nums = nums.filter((i) => top.includes(i)); }
     let measure = nums.reduce((b, i) => (score(i) > score(b) ? i : b), nums[0]);
     const items = () => one
       ? nums.map((i) => ({ name: nice(q.columns[i]), col: q.columns[i], v: q.rows[0][i] }))
@@ -388,7 +417,7 @@
       ? list.reduce((b, it, k) => (relevance(it.col, run.question) > relevance(list[b].col, run.question) ? k : b), 0)
       : list.reduce((b, it, k) => (it.v > list[b].v ? k : b), 0);
     let sel = best();
-    const fmt = (it) => (/_cents$/.test(it.col) ? usd(it.v) : esc(it.v.toLocaleString()));
+    const fmt = (it) => (CENTS.test(it.col) ? usd(Math.round(it.v)) : DOLLARS.test(it.col) ? usd(Math.round(it.v * 100)) : esc(it.v.toLocaleString()));
     const draw = () => {
       const max = Math.max(...list.map((it) => it.v), 1);
       if (VIEW === "table") {
@@ -562,9 +591,10 @@
   }
 
   // Query results keep their raw values; columns holding cents are shown as dollars.
-  const isCents = (col) => /cents/i.test(col);
+  const isCents = (col) => /cents/i.test(col) || CENTS.test(col);
   const cell = (col, v) => typeof v !== "number" ? esc(v)
-    : isCents(col) ? `<span title="${v.toLocaleString("en-US")} cents">${usd(v)}</span>` : v.toLocaleString("en-US");
+    : isCents(col) ? `<span title="${v.toLocaleString("en-US")} cents">${usd(Math.round(v))}</span>`
+    : DOLLARS.test(col) ? usd(Math.round(v * 100)) : v.toLocaleString("en-US");
 
   function summaryText(run) {
     const r = run.report;
