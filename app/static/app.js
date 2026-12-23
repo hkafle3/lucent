@@ -359,7 +359,11 @@
 
   const SALES = /\b(sales|net|gross|refunds?|revenue)\b/i;
   const parentCache = {};
+  // "Which order…", "Which customers…", "Which refunds…": the answer is about particular records,
+  // so it gets a chart of those records, not the month-by-month sales figures.
+  const RECORDS = /\bwhich\s+(orders?|customers?(?!\s+segments?)|refunds?)\b/i;
   function aboutSales(run) {
+    if (RECORDS.test(run.question)) return false;
     if (SALES.test(run.question)) return true;
     // A follow-up such as "Break that down by segment" keeps the subject of the question it follows.
     if (!run.parent_id || !/\b(break|split|by|segment|per)\b/i.test(run.question)) return false;
@@ -386,6 +390,8 @@
     const found = hits.filter((h) => h >= 0);
     return found.length + (found.every((h, k) => !k || h > found[k - 1]) ? 0.5 : 0);
   }
+  // A total listed beside its parts (a quarter next to its months, an "All" or "Total" row) is not one more bar.
+  const TOTALROW = /^(q[1-4]\b|total\b|overall\b|all\b)/i;
   function renderAnswerData(run, report, sales) {
     const box = $("answer-data");
     // The query the findings cite first, in their order; failing that, any query that returned numbers.
@@ -403,6 +409,11 @@
     box.hidden = !nums.length;
     if (!nums.length) { box.innerHTML = ""; return; }
     const one = q.rows.length === 1;
+    if (one && nums.some((i) => CENTS.test(q.columns[i]) || DOLLARS.test(q.columns[i])))
+      nums = nums.filter((i) => CENTS.test(q.columns[i]) || DOLLARS.test(q.columns[i]));
+    // One row holding both figures and their change ("aug_avg", "sep_avg", "avg_change"): chart the figures.
+    const CHANGE = /(^|_)(change|diff|delta|effect)(_|$)/i;
+    if (one && nums.some((i) => !CHANGE.test(q.columns[i]))) nums = nums.filter((i) => !CHANGE.test(q.columns[i]));
     const t = q.columns.findIndex((c, i) => typeof q.rows[0][i] !== "number");
     // Open on the number the question names; with no match, on money (a _cents column).
     const score = (i) => relevance(q.columns[i], run.question) + (CENTS.test(q.columns[i]) || DOLLARS.test(q.columns[i]) ? 0.25 : 0);
@@ -411,7 +422,7 @@
     let measure = nums.reduce((b, i) => (score(i) > score(b) ? i : b), nums[0]);
     const items = () => one
       ? nums.map((i) => ({ name: nice(q.columns[i]), col: q.columns[i], v: q.rows[0][i] }))
-      : q.rows.slice(0, 12).map((r) => ({ name: t >= 0 ? String(r[t]) : "", col: q.columns[measure], v: r[measure] }));
+      : q.rows.filter((r) => !(t >= 0 && TOTALROW.test(String(r[t])) && q.rows.length > 2)).slice(0, 12).map((r) => ({ name: t >= 0 ? String(r[t]) : "", col: q.columns[measure], v: r[measure] }));
     let list = items();
     const best = () => one
       ? list.reduce((b, it, k) => (relevance(it.col, run.question) > relevance(list[b].col, run.question) ? k : b), 0)
@@ -426,11 +437,18 @@
         box.onmouseover = box.onmouseleave = box.onclick = null;
         return;
       }
+      // A ring must add up. When one figure is the sum of the others (an order and what was refunded
+      // and what remains), the ring shows the parts and the whole is named under it.
+      let whole = null;
+      if (VIEW === "pie" && one && list.length >= 3) {
+        whole = list.find((w) => Math.abs(list.reduce((t, it) => t + (it === w ? 0 : it.v), 0) - w.v) <= 1) || null;
+        if (whole) { list = list.filter((it) => it !== whole); sel = Math.min(sel, list.length - 1); }
+      }
       box.innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="ichart">
         <div class="pick"><span class="pick-name" id="pick-name"></span><span class="pick-val" id="pick-val"></span>${src(q.id)}</div>
         ${!one && nums.length > 1 ? `<div class="seg ichart-measure">${nums.map((i) => `<button type="button" data-m="${i}" class="month ${i === measure ? "start" : ""}">${esc(nice(q.columns[i]))}</button>`).join("")}</div>` : ""}
         ${VIEW === "pie"
-          ? `<div class="pie-wrap" id="pie-slot"></div>${chips(list.map((it) => esc(it.name)), sel)}`
+          ? `<div class="pie-wrap" id="pie-slot"></div>${chips(list.map((it) => esc(it.name)), sel)}${whole ? `<p class="footnote">Together: ${esc(whole.name)} ${fmt(whole)}</p>` : ""}`
           : `<div class="ibars">${list.map((it, k) => `<button type="button" class="ibar" data-i="${k}" title="${esc(it.name)}: ${fmt(it)}">
           <span class="ibar-track"><span class="ibar-fill" style="--h:${(it.v / max) * 100}%"></span></span>
           <span class="ibar-name">${esc(it.name)}</span></button>`).join("")}</div>`}</div>`;
@@ -507,7 +525,7 @@
     if (VIEW === "pie") {
       // One ring for the month picked: how its gross sales split into net sales and refunds.
       $("bridge").innerHTML = `<div class="chart-tools">${viewSwitch()}</div><div class="ichart"><div class="pie-wrap" id="sales-pie"></div>${chips(items.map(name), first)}</div>
-        <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
+        <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span><span class="key-note">Whole ring = gross sales</span></div>`;
       pickable($("bridge"), first, (k) => {
         $("bridge").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
         paintPie($("sales-pie"), k, () => [{ name: "Net sales", v: items[k].cur.net_cents, color: "var(--sky)" }, { name: "Refunds", v: items[k].cur.refunds_cents, color: "var(--pink)" }].map((x) => ({ ...x, i: k })), -1);
@@ -523,7 +541,7 @@
               <span class="ref" style="height:${(bar.refunds_cents / gross) * 100}%"></span><span class="net"></span></span></span>
             <span class="ibar-name">${esc(short(bar.label))}</span></button>`; }).join("")}</div>
         ${g.name ? `<div class="ibar-group-name">${esc(g.name)}</div>` : ""}</div>`).join("")}</div>
-      <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
+      <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span><span class="key-note">Full bar = gross sales</span></div>`;
     pickable($("bridge"), first, (k) => {
       $("bridge").querySelectorAll(".ibar").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
       drawStrip(items[k].cur, items[k].prev, items[k].who);
@@ -537,7 +555,8 @@
     if (!show) return;
     // Folded by default; open when the question itself asks for this breakdown.
     $("segment-fold").open = false;
-    const a = two[0], b = two.at(-1);
+    // The same two periods the figures above compare: the latest and the one before it.
+    const a = two.at(-2), b = two.at(-1);
     const groups = [...new Set(bd.rows.map((r) => r.group))];
     const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
     const rows = groups.map((g) => {
@@ -548,8 +567,14 @@
     const totalChange = b.net_cents - a.net_cents;
     const moved = rows.reduce((t, r) => t + Math.abs(r.dN), 0) || 1;
 
-    $("segment-title").innerHTML = `By ${esc(bd.dimension)}` + (rows[0].dN < 0 && totalChange < 0
-      ? ` <span class="fold-sub">· ${esc(bd.dimension === "segment" ? cap(rows[0].group) + " customers account" : cap(rows[0].group) + " accounts")} for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop</span>` : "");
+    // One line: the biggest group's part of the change. When the groups moved in opposite
+    // directions a "part of" the total means nothing, so each group's own move is named instead.
+    const grp = (g) => (bd.dimension === "segment" ? cap(g) + " customers" : cap(g));
+    const sameWay = totalChange !== 0 && rows.every((r) => r.dN === 0 || Math.sign(r.dN) === Math.sign(totalChange));
+    const line = sameWay
+      ? `${esc(grp(rows[0].group))} account for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} ${totalChange < 0 ? "drop" : "rise"}`
+      : rows.filter((r) => r.dN).slice(0, 2).map((r, k) => `${esc(k ? grp(r.group).toLowerCase() : grp(r.group))} ${r.dN < 0 ? "fell" : "rose"} ${usd(Math.abs(r.dN))}`).join(", ");
+    $("segment-title").innerHTML = `By ${esc(bd.dimension)}` + (line ? ` <span class="fold-sub">· ${line}</span>` : "");
     // One long bar split by each group's share of the change; pointing at a part names it above.
     const share = (r) => Math.abs(r.dN) / moved;
     const who = (r) => (bd.dimension === "segment" ? `${cap(r.group)} customers` : cap(r.group));

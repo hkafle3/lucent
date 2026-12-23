@@ -91,6 +91,7 @@ The rules in `data/starter/domain.md` are followed as written: gross by `order_d
 2. Dates have no time or zone, so they are taken as UTC calendar dates.
 3. A refund can land in a later month than its order (RF5). The rule puts it in the refund month. The Monthly report shows what changes if it went by order month instead.
 4. The data has no refund reasons. Reports must list this as missing evidence and must not state a cause.
+5. The rules say nothing about rounding averages. Averages are kept unrounded in the queries, and a change between two averages is worked out before rounding. So a stated change can differ by a cent from the gap between the two rounded figures: August to September average order value is $86.36 to $86.82, and the change is stated as +$0.45 (45.45 cents), not $0.46.
 
 ## Reference cases
 

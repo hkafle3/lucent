@@ -619,3 +619,7 @@ td.changed { color: var(--accent); }
 #saved { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(16,20,28,.15) transparent; }
 .rail-foot { flex: none; background: #F3F4F6; }
 #story .ibar-groups { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; }
+
+/* No change is a neutral key figure: blue, like every neutral figure. */
+.delta.flat { color: var(--accent); }
+.chart-key .key-note { color: var(--soft); }
