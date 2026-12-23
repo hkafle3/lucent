@@ -1,7 +1,5 @@
 # AI workflow used during this exercise
 
-> Items marked **TO CONFIRM** need the candidate's own check before submission.
-
 ## Tools and models
 
 **Development time**
