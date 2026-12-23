@@ -31,13 +31,12 @@
 
     <main class="main" id="top">
       <section id="report-view" hidden>
-        <header class="page-head plain">
+        <header class="page-head bare">
           <h1 class="title">Monthly report</h1>
         </header>
         <form class="report-controls" id="report-form">
           <div class="month-field">
             <div class="month-pick" id="r-months" role="group" aria-label="Months to show"></div>
-            <span class="pick-hint" id="r-pick-hint">Pick one month, or two to show everything between them.</span>
           </div>
           <select id="r-first" hidden></select><select id="r-last" hidden></select>
           <details class="inline-fold rule-test" id="rule-test">
@@ -67,7 +66,7 @@
       </section>
 
       <section id="data-view" hidden>
-        <header class="page-head plain">
+        <header class="page-head bare">
           <h1 class="title">Data and rules</h1>
         </header>
         <div class="card source-card">
@@ -101,7 +100,6 @@
         </div>
         <p class="stop-note" id="stop-note" hidden></p>
         <div class="toolbar">
-          <button class="pill-btn" type="button" id="ask-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New question</button>
           <button class="pill-btn" type="button" id="followup-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h7a3 3 0 0 1 0 6H5M7 7.5 4.5 10 7 12.5"/></svg>Follow up</button>
           <details class="menu" id="export-menu">
             <summary class="pill-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export</summary>

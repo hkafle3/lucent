@@ -91,7 +91,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .main { min-width: 0; padding: 48px 64px 120px 48px; max-width: 1240px; width: 100%; }
 .page-head { display: flex; flex-direction: column; gap: 12px; padding-bottom: 36px; border-bottom: 1px solid var(--rule); }
 .page-head .title { margin: 4px 0 10px; }
-.page-head.plain { border-bottom: 0; padding-bottom: 0; }
+.page-head.bare { border-bottom: 0; padding-bottom: 0; }
 .page-head .toolbar { margin-top: 14px; }
 .title {
   font-weight: 400; font-size: 44px; line-height: 1.08; letter-spacing: -0.045em;
@@ -275,11 +275,11 @@ pre.sql {
   padding: 16px 22px; font-size: 15px; font-weight: 500;
 }
 .fold > summary::-webkit-details-marker, .inline-fold > summary::-webkit-details-marker { display: none; }
-.fold-hint { font-family: var(--sans); font-size: 12px; font-weight: 400; color: var(--accent); }
-.fold-hint::after { content: " +"; }
-.fold[open] .fold-hint::after { content: " −"; }
-.fold[open] .fold-hint { font-size: 0; }
-.fold[open] .fold-hint::after { font-size: 12px; content: "Hide −"; }
+/* Folds open with a + before the title and close with a −, the same as the smaller inline folds */
+.fold-hint { display: none; }
+.fold > summary::before { content: "+"; color: var(--accent); font-size: 18px; line-height: 1; width: 14px; flex: none; }
+.fold[open] > summary::before { content: "−"; }
+.fold > summary { justify-content: flex-start !important; gap: 10px; }
 .fold-body { padding: 0 22px 20px; }
 .inline-fold { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; }
 .inline-fold > summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; }
@@ -339,7 +339,7 @@ pre.sql {
 .lede { margin: 8px 0 0; max-width: 60ch; }
 #r-note { margin-top: 14px; }
 .rule-test { flex-basis: 100%; }
-.month-field { display: flex; flex-direction: column; gap: 8px; flex-basis: 100%; }
+.month-field { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex-basis: 100%; }
 .field-label { font-size: 13px; color: var(--muted); }
 .month-pick { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 100%; }
 .month {
@@ -379,3 +379,6 @@ tr.month-total td { font-weight: 500; border-bottom: 1px solid var(--border); }
 
 /* Monthly report and Data and rules sit at the foot of the sidebar, under the saved list */
 .rail-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+.tog { font: inherit; font-size: 16px; line-height: 1; width: 22px; padding: 0; margin-right: 8px; border: 0; background: none; color: var(--accent); cursor: pointer; }
+tr.month-row td { font-weight: 500; }
+tr.seg-row td { color: var(--muted); }

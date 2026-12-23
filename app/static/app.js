@@ -39,7 +39,6 @@
   function showCommand(open, follow = false) {
     followMode = open && follow;
     $("command").hidden = !open;
-    $("ask-btn").classList.toggle("on", open && !follow);
     $("followup-btn").classList.toggle("on", followMode);
     $("chips").hidden = followMode;
     $("question").placeholder = followMode ? "Which orders did the September refunds come from?" : EXAMPLES[0];
@@ -184,6 +183,7 @@
   function renderBridge(two) {
     $("bridge").parentElement.hidden = !two;
     if (!two) return;
+    $("bridge-title").hidden = false;
     const [a, b] = two;
     const d = { gross: b.gross_cents - a.gross_cents, refunds: b.refunds_cents - a.refunds_cents, net: b.net_cents - a.net_cents };
     const refundsLead = Math.abs(d.refunds) >= Math.abs(d.gross);
@@ -254,6 +254,7 @@
     const who = (g) => bd.dimension === "segment" ? `${cap(g)} customers` : cap(g);
     $("bridge-title").textContent = `${who(lead.g)} ${bd.dimension === "segment" ? "account" : "accounts"} for ${usd(Math.abs(lead.dN))} of the ${usd(Math.abs(total))} ${total < 0 ? "drop" : "change"} in net sales`
       + (refundsEverywhere ? `, and higher refunds drove it in every ${bd.dimension}` : "");
+    $("bridge-title").hidden = true; // the headline above already says this
 
     const narrow = $("bridge").clientWidth < 520;
     const cols = narrow ? 1 : Math.min(items.length, 3);
@@ -277,14 +278,11 @@
             <rect x="${x}" y="${yg}" width="${bw}" height="${Math.max(yn - yg, 0)}" fill="#FEB7C8"/>
             <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="#9BC7FD"/>
           </g></g>
-          <text class="val sm" x="${x + bw / 2}" y="${yg - 8}" text-anchor="middle">${usd(p.gross_cents)}</text>
-          ${base - yn > 34 ? `<text class="cap on sm" x="${x + bw / 2}" y="${base - 26}" text-anchor="middle">Net</text><text class="val on sm" x="${x + bw / 2}" y="${base - 10}" text-anchor="middle">${usd(p.net_cents)}</text>` : ""}
-          ${p.refunds_cents ? `<text class="val ref sm" x="${outer}" y="${(yg + yn) / 2 + 5}" text-anchor="${anchor}">${usd(p.refunds_cents)}</text>` : ""}
           <text class="period sm" x="${x + bw / 2}" y="${base + 22}" text-anchor="middle">${esc(short([a, b][i].label))}</text>`;
       });
     });
     $("bridge").innerHTML = svg + "</svg>"
-      + `<div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span><span class="muted">Bar height is gross sales. Hover a bar for its figures.</span></div>`;
+      + `<div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
   }
 
   function renderBreakdown(report, two) {
@@ -293,7 +291,7 @@
     $("segment-fold").hidden = !show;
     if (!show) return;
     // Folded by default; open when the question itself asks for this breakdown.
-    $("segment-fold").open = current.question.toLowerCase().includes(bd.dimension.toLowerCase());
+    $("segment-fold").open = false;
     const [a, b] = two;
     const groups = [...new Set(bd.rows.map((r) => r.group))];
     const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
@@ -377,7 +375,6 @@
     const q = $("question").value.trim();
     if (q) ask(q, followMode && current ? current.id : null, e.submitter);
   });
-  $("ask-btn").addEventListener("click", () => showCommand($("command").hidden || followMode));
   $("followup-btn").addEventListener("click", () => showCommand($("command").hidden || !followMode, true));
   $("replay-btn").addEventListener("click", async (e) => {
     if (!current) return;
@@ -463,7 +460,6 @@
       const cls = [m >= first && m <= last ? "in" : "", m === first ? "start" : "", m === last ? "end" : "", m === pickStart ? "pending" : ""].join(" ");
       return `<button type="button" class="month ${cls}" data-month="${m}" aria-pressed="${m >= first && m <= last}">${monthLabel(m)}</button>`;
     }).join("");
-    $("r-pick-hint").textContent = pickStart ? `From ${monthLabel(pickStart)}. Pick the end month, or the same month again.` : "Pick one month, or two to show everything between them.";
   }
   $("r-months").addEventListener("click", (e) => {
     const b = e.target.closest("button.month");
@@ -496,6 +492,18 @@
     });
   }
 
+  const openMonths = new Set();
+  let lastReport = null;
+  $("r-table").addEventListener("click", (e) => {
+    const b = e.target.closest("button.tog");
+    if (!b || !lastReport) return;
+    const months = [...new Set(lastReport.rows.map((x) => x.month))];
+    const m = b.dataset.month;
+    if (m === "*") { const all = months.every((x) => openMonths.has(x)); months.forEach((x) => all ? openMonths.delete(x) : openMonths.add(x)); }
+    else openMonths.has(m) ? openMonths.delete(m) : openMonths.add(m);
+    renderReportTable(lastReport);
+  });
+
   async function loadReport() {
     const params = new URLSearchParams(location.hash.split("?")[1] || "");
     const r = await api("/api/report?" + params);
@@ -510,7 +518,10 @@
     drawSegs();
     if (!r.follows_rules) $("rule-test").open = true;
     $("r-coverage").textContent = `The data has orders from ${r.coverage.first} to ${r.coverage.last}, so the first and last months may be partial.`;
+    renderReportTable(r);
+  }
 
+  function renderReportTable(r) {
     const key = (x) => x.month + "|" + x.segment;
     const rule = Object.fromEntries(r.rule_rows.map((x) => [key(x), x]));
     const months = [...new Set([...r.rows, ...r.rule_rows].map((x) => x.month))];
@@ -523,16 +534,20 @@
     // Change in net sales against the same row one month earlier.
     const change = (now, before) => before === null ? `<td class="muted">–</td>`
       : `<td class="${now - before < 0 ? "down" : ""}">${signed(now - before)}</td>`;
+    // One row per month; its + shows the segment rows under it. The header's + opens every month.
     let body = "", prev = null;
+    const allOpen = months.every((m) => openMonths.has(m));
     for (const m of months) {
       const segs = [...new Set([...r.rows, ...r.rule_rows].filter((x) => x.month === m).map((x) => x.segment))].sort();
       const pick = (rows, s, mm) => rows.find((x) => x.month === mm && x.segment === s) || zero;
       const total = (mm) => sumOf(r.rows.filter((x) => x.month === mm));
-      body += segs.map((s) => `<tr><td>${monthName(m)} · ${esc(cap(s))}</td>${cell(pick(r.rows, s, m), pick(r.rule_rows, s, m))}${change(pick(r.rows, s, m).net_cents, prev && pick(r.rows, s, prev).net_cents)}</tr>`).join("");
-      body += `<tr class="month-total"><td>${monthName(m)} · Total</td>${cell(total(m), sumOf(r.rule_rows.filter((x) => x.month === m)))}${change(total(m).net_cents, prev && total(prev).net_cents)}</tr>`;
+      const isOpen = openMonths.has(m);
+      body += `<tr class="month-row"><td><button type="button" class="tog" data-month="${m}" aria-expanded="${isOpen}" aria-label="${isOpen ? "Hide" : "Show"} segments for ${monthName(m)}">${isOpen ? "−" : "+"}</button>${monthName(m)}</td><td class="muted">All</td>${cell(total(m), sumOf(r.rule_rows.filter((x) => x.month === m)))}${change(total(m).net_cents, prev && total(prev).net_cents)}</tr>`;
+      if (isOpen) body += segs.map((s) => `<tr class="seg-row"><td></td><td>${esc(cap(s))}</td>${cell(pick(r.rows, s, m), pick(r.rule_rows, s, m))}${change(pick(r.rows, s, m).net_cents, prev && pick(r.rows, s, prev).net_cents)}</tr>`).join("");
       prev = m;
     }
-    $("r-table").innerHTML = `<table><thead><tr><th>Month · segment</th><th>Gross</th><th>Refunds</th><th>Net</th><th>Net vs prior month</th></tr></thead><tbody>${body}</tbody></table>`;
+    $("r-table").innerHTML = `<table><thead><tr><th><button type="button" class="tog" data-month="*" aria-expanded="${allOpen}" aria-label="${allOpen ? "Hide" : "Show"} all segments">${allOpen ? "−" : "+"}</button>Month</th><th>Segment</th><th>Gross</th><th>Refunds</th><th>Net</th><th>Net vs prior month</th></tr></thead><tbody>${body}</tbody></table>`;
+    lastReport = r;
     $("r-note").hidden = r.follows_rules;
     $("r-note").textContent = r.follows_rules ? "" : "These figures break a company rule on purpose. Red figures show what the company rule gives underneath.";
     $("r-sql").textContent = `-- start = ${r.params.start}, end (excluded) = ${r.params.end}\n${r.sql}`;
