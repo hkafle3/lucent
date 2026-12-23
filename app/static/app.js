@@ -133,7 +133,8 @@
     // Highlight the first money phrase of the headline, e.g. "fell $95.00".
     const headline = esc(report ? report.headline : "No report was produced.");
     $("headline").classList.toggle("long", headline.length > 140);
-    $("headline").innerHTML = headline.replace(/((?:fell|rose|dropped|declined|grew|increased|decreased|by)\s+)?\$[\d,]+(?:\.\d{2})?/, (m) => `<span class="accent">${m}</span>`);
+    const finalHtml = headline.replace(/((?:fell|rose|dropped|declined|grew|increased|decreased|by)\s+)?\$[\d,]+(?:\.\d{2})?/, (m) => `<span class="accent">${m}</span>`);
+    typeHeadline(run.id, report ? report.headline : "No report was produced.", finalHtml);
     $("mode-badge").textContent = run.mode;
     $("mode-badge").className = "badge " + run.mode;
     $("mode-note").textContent = {
@@ -178,112 +179,77 @@
     $("kpis").innerHTML = money("Gross sales", "gross_cents", false) + money("Refunds", "refunds_cents", true) + money("Net sales", "net_cents", false);
   }
 
-  // Two bars, one per period. Each bar is gross sales, split into net (bottom) and refunds (top),
-  // so net and refunds are read as parts of the same total. The changes are written between them.
-  function renderBridge(two) {
-    $("bridge").parentElement.hidden = !two;
-    if (!two) return;
-    $("bridge-title").hidden = false;
-    const [a, b] = two;
-    const d = { gross: b.gross_cents - a.gross_cents, refunds: b.refunds_cents - a.refunds_cents, net: b.net_cents - a.net_cents };
-    const refundsLead = Math.abs(d.refunds) >= Math.abs(d.gross);
-    $("bridge-title").textContent = `The change in ${refundsLead ? "refunds" : "gross sales"} drives most of the ${usd(Math.abs(d.net))} ${d.net < 0 ? "drop" : "rise"} in net sales`;
-
-    // On a narrow screen the bars sit closer, so text keeps its size.
-    const narrow = $("bridge").clientWidth < 520;
-    const W = narrow ? 400 : 560, H = 330, top = 48, bottom = 44, bw = narrow ? 88 : 112;
-    const xs = narrow ? [78, W - 78 - bw] : [140, W - 140 - bw];
-    // Crop the axis below the smaller net figure so the refund slices stay visible; break marks show the crop.
-    const hi = Math.max(a.gross_cents, b.gross_cents), lo0 = Math.min(a.net_cents, b.net_cents);
-    const lo = Math.max(0, Math.floor((lo0 - Math.max(hi - lo0, 1) * 0.8) / 1000) * 1000);
-    const max = hi + (hi - lo) * 0.04;
-    const y = (v) => top + (H - top - bottom) * (1 - (Math.max(v, lo) - lo) / (max - lo));
-    const base = y(lo);
-
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Gross sales ${usd(a.gross_cents)} in ${a.label} and ${usd(b.gross_cents)} in ${b.label}. Refunds ${usd(a.refunds_cents)} and ${usd(b.refunds_cents)}. Net sales ${usd(a.net_cents)} and ${usd(b.net_cents)}, a change of ${signed(d.net)}.`)}">
-      <defs>
-      </defs>
-      <line x1="40" x2="${W - 40}" y1="${base}" y2="${base}" stroke="rgba(16,20,28,.18)"/>`;
-    two.forEach((p, i) => {
-      const x = xs[i], outer = i === 0 ? x - 14 : x + bw + 14, anchor = i === 0 ? "end" : "start";
-      const yg = y(p.gross_cents), yn = y(p.net_cents);
-      svg += `<clipPath id="bar-${i}"><rect x="${x}" y="${yg}" width="${bw}" height="${base - yg}" rx="10"/></clipPath>
-        <g clip-path="url(#bar-${i})">
-          <rect x="${x}" y="${yg}" width="${bw}" height="${yn - yg}" fill="#FEB7C8"/>
-          <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="#9BC7FD"/>
-        </g>`;
-      if (lo > 0) svg += `<path d="M${x - 2} ${base - 16} l${bw / 2 + 2} -6 l${bw / 2 + 2} 6" stroke="#fff" stroke-width="4" fill="none"/>`;
-      svg += `<text class="cap" x="${x + bw / 2}" y="${yg - 26}" text-anchor="middle">Gross</text>
-        <text class="val" x="${x + bw / 2}" y="${yg - 9}" text-anchor="middle">${usd(p.gross_cents)}</text>
-        <text class="cap on" x="${x + 14}" y="${yn + 26}">Net</text>
-        <text class="val on" x="${x + 14}" y="${yn + 46}">${usd(p.net_cents)}</text>
-        <text class="cap" x="${outer}" y="${(yg + yn) / 2 - 2}" text-anchor="${anchor}">Refunds</text>
-        <text class="val ref" x="${outer}" y="${(yg + yn) / 2 + 16}" text-anchor="${anchor}">${usd(p.refunds_cents)}</text>
-        <text class="period" x="${x + bw / 2}" y="${base + 28}" text-anchor="middle">${esc(p.label)}</text>`;
-    });
-    if (lo > 0) svg += `<text class="cap" x="34" y="${base + 4}" text-anchor="end">${usd(lo).replace(".00", "")}</text>`;
-    $("bridge").innerHTML = svg + "</svg>";
-  }
-
   // The chart answers the question that was asked. A question about a breakdown (a follow-up such as
   // "break that down by segment", or one that names the dimension) gets one panel per group;
-  // any other question gets the two total bars.
+  // any other question gets one panel for all customers. The headline already states the change,
+  // so the chart carries no title and only the labels needed to read it. Hover a bar for its figures.
   const asksForBreakdown = (report) => {
     const bd = report && report.breakdown;
     return !!(bd && bd.rows.length && (current.parent_id || current.question.toLowerCase().includes(bd.dimension.toLowerCase())));
   };
   function renderChart(report, two) {
-    if (two && asksForBreakdown(report)) renderGroupChart(report.breakdown, two);
-    else renderBridge(two);
+    $("bridge").parentElement.hidden = !two;
+    if (!two) return;
+    $("bridge-title").hidden = true;
+    const [a, b] = two;
+    const change = (x) => Math.abs(x.pb.net_cents - x.pa.net_cents);
+    if (asksForBreakdown(report)) {
+      const bd = report.breakdown;
+      const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
+      const name = (g) => (bd.dimension === "segment" ? `${cap(g)} customers` : cap(g));
+      drawPanels([...new Set(bd.rows.map((r) => r.group))].map((g) => ({ name: name(g), pa: pick(g, a), pb: pick(g, b) }))
+        .sort((p, q) => change(q) - change(p)), a, b);
+    } else drawPanels([{ name: "All customers", pa: a, pb: b }], a, b);
   }
 
-  // Small multiples: one panel per group, each with the two periods as stacked bars (net below,
-  // refunds on top, so each bar is gross sales). All panels share one scale that starts at zero,
-  // so bar heights compare honestly across groups.
-  function renderGroupChart(bd, two) {
-    const [a, b] = two;
-    const groups = [...new Set(bd.rows.map((r) => r.group))];
-    const pick = (g, p) => bd.rows.find((r) => r.group === g && r.period_label === p.label) || { gross_cents: 0, refunds_cents: 0, net_cents: 0 };
-    const items = groups.map((g) => ({ g, pa: pick(g, a), pb: pick(g, b) }))
-      .map((x) => ({ ...x, dN: x.pb.net_cents - x.pa.net_cents, dR: x.pb.refunds_cents - x.pa.refunds_cents, dG: x.pb.gross_cents - x.pa.gross_cents }))
-      .sort((p, q) => Math.abs(q.dN) - Math.abs(p.dN));
-    const total = b.net_cents - a.net_cents;
-    const lead = items[0];
-    const refundsEverywhere = items.every((x) => x.dR > 0 && Math.abs(x.dR) >= Math.abs(x.dG));
-    $("bridge").parentElement.hidden = false;
-    const who = (g) => bd.dimension === "segment" ? `${cap(g)} customers` : cap(g);
-    $("bridge-title").textContent = `${who(lead.g)} ${bd.dimension === "segment" ? "account" : "accounts"} for ${usd(Math.abs(lead.dN))} of the ${usd(Math.abs(total))} ${total < 0 ? "drop" : "change"} in net sales`
-      + (refundsEverywhere ? `, and higher refunds drove it in every ${bd.dimension}` : "");
-    $("bridge-title").hidden = true; // the headline above already says this
-
-    const narrow = $("bridge").clientWidth < 520;
-    const cols = narrow ? 1 : Math.min(items.length, 3);
-    const PW = 330, PH = 300, side = 72, bw = 76, gap = 30, top = 70, bottom = 40;
-    const rowsN = Math.ceil(items.length / cols);
-    const W = PW * cols, H = PH * rowsN;
+  // Panels share one scale that starts at zero, so bar heights compare honestly.
+  // Each bar is gross sales: net below, refunds on top.
+  let tips = [];
+  function drawPanels(items, a, b) {
+    const one = items.length === 1;
+    const cols = $("bridge").clientWidth < 520 ? 1 : Math.min(items.length, 3);
+    const PW = one ? 400 : 330, PH = one ? 320 : 300, bw = one ? 110 : 76, gap = one ? 44 : 30, top = 44, bottom = 40;
+    const side = (PW - 2 * bw - gap) / 2;
+    const W = PW * cols, H = PH * Math.ceil(items.length / cols);
     const max = Math.max(...items.flatMap((x) => [x.pa.gross_cents, x.pb.gross_cents])) * 1.02 || 1;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(items.map((x) => `${cap(x.g)}: net sales ${usd(x.pa.net_cents)} in ${a.label}, ${usd(x.pb.net_cents)} in ${b.label}, refunds ${usd(x.pa.refunds_cents)} and ${usd(x.pb.refunds_cents)}.`).join(" "))}">`;
+    tips = [];
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(items.map((x) => `${x.name}: net sales ${usd(x.pa.net_cents)} in ${a.label}, ${usd(x.pb.net_cents)} in ${b.label}; refunds ${usd(x.pa.refunds_cents)} and ${usd(x.pb.refunds_cents)}.`).join(" "))}">`;
     items.forEach((it, k) => {
       const ox = (k % cols) * PW, oy = Math.floor(k / cols) * PH;
       const base = oy + PH - bottom, y = (v) => base - (PH - top - bottom) * v / max;
-      const xs = [ox + side, ox + side + bw + gap];
-      svg += `<text class="panel-name" x="${ox + PW / 2}" y="${oy + 22}" text-anchor="middle">${esc(who(it.g))}<tspan class="panel-delta ${it.dN < 0 ? "down" : ""}" dx="8">${signed(it.dN)} net</tspan></text>
+      const dN = it.pb.net_cents - it.pa.net_cents;
+      svg += `<text class="panel-name" x="${ox + PW / 2}" y="${oy + 20}" text-anchor="middle">${esc(it.name)}<tspan class="panel-delta ${dN < 0 ? "down" : ""}" dx="8">${signed(dN)} net</tspan></text>
         <line x1="${ox + 24}" x2="${ox + PW - 24}" y1="${base}" y2="${base}" stroke="rgba(16,20,28,.18)"/>`;
       [it.pa, it.pb].forEach((p, i) => {
-        const x = xs[i], yg = y(p.gross_cents), yn = y(p.net_cents), id = `gbar-${k}-${i}`;
-        const outer = i === 0 ? x - 8 : x + bw + 8, anchor = i === 0 ? "end" : "start";
-        svg += `<g><title>${esc(`${cap(it.g)}, ${[a, b][i].label}: gross ${usd(p.gross_cents)}, refunds ${usd(p.refunds_cents)}, net ${usd(p.net_cents)}`)}</title>
-          <clipPath id="${id}"><rect x="${x}" y="${yg}" width="${bw}" height="${base - yg}" rx="8"/></clipPath>
-          <g clip-path="url(#${id})">
-            <rect x="${x}" y="${yg}" width="${bw}" height="${Math.max(yn - yg, 0)}" fill="#FEB7C8"/>
-            <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="#9BC7FD"/>
-          </g></g>
+        const x = ox + side + i * (bw + gap), yg = y(p.gross_cents), yn = y(p.net_cents), id = `bar-${k}-${i}`;
+        tips.push(`<b>${esc(it.name)} · ${esc([a, b][i].label)}</b><span>Gross</span><span>${usd(p.gross_cents)}</span><span class="r">Refunds</span><span class="r">${usd(p.refunds_cents)}</span><span>Net</span><span><b>${usd(p.net_cents)}</b></span>`);
+        svg += `<g class="bar" data-tip="${tips.length - 1}">
+            <clipPath id="${id}"><rect x="${x}" y="${yg}" width="${bw}" height="${base - yg}" rx="8"/></clipPath>
+            <g clip-path="url(#${id})">
+              <rect x="${x}" y="${yg}" width="${bw}" height="${Math.max(yn - yg, 0)}" fill="#FEB7C8"/>
+              <rect x="${x}" y="${yn}" width="${bw}" height="${base - yn}" fill="#9BC7FD"/>
+            </g>
+            <rect x="${x - gap / 2}" y="${oy + top}" width="${bw + gap}" height="${base - oy - top}" fill="transparent"/>
+          </g>
           <text class="period sm" x="${x + bw / 2}" y="${base + 22}" text-anchor="middle">${esc(short([a, b][i].label))}</text>`;
       });
     });
     $("bridge").innerHTML = svg + "</svg>"
       + `<div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
   }
+  // One tooltip for every chart: it follows the pointer over a bar.
+  const tip = document.createElement("div");
+  tip.className = "tip"; tip.hidden = true;
+  document.body.appendChild(tip);
+  $("bridge").addEventListener("mousemove", (e) => {
+    const g = e.target.closest("g.bar");
+    if (!g) { tip.hidden = true; return; }
+    tip.innerHTML = tips[g.dataset.tip];
+    tip.hidden = false;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = (e.clientY + 14) + "px";
+  });
+  $("bridge").addEventListener("mouseleave", () => (tip.hidden = true));
 
   function renderBreakdown(report, two) {
     const bd = report && report.breakdown;
@@ -304,7 +270,7 @@
     const moved = rows.reduce((t, r) => t + Math.abs(r.dN), 0) || 1;
 
     $("segment-title").innerHTML = `By ${esc(bd.dimension)}` + (rows[0].dN < 0 && totalChange < 0
-      ? ` <span class="fold-sub">· ${esc(rows[0].group)} accounts for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop</span>` : "");
+      ? ` <span class="fold-sub">· ${esc(bd.dimension === "segment" ? cap(rows[0].group) + " customers account" : cap(rows[0].group) + " accounts")} for ${usd(Math.abs(rows[0].dN))} of the ${usd(Math.abs(totalChange))} drop</span>` : "");
     $("map").innerHTML = rows.map((r) => `
       <div class="tile" style="flex:${Math.max(Math.abs(r.dN) / moved, 0.15)}">
         <div class="tile-head"><span class="tile-name">${esc(cap(r.group))}</span><span class="tile-share">${Math.round(Math.abs(r.dN) / moved * 100)}% of the ${totalChange < 0 ? "drop" : "change"}</span></div>
@@ -340,6 +306,27 @@
     return [r.headline, "", "What the data shows:", ...r.facts.map((f) => `- ${f.text}`), "",
       "What it can't tell us:", ...r.missing_evidence.map((m) => `- ${m}`), "",
       `Source: Lucent investigation ${run.id} (${run.mode}), ${run.attempts.length} read-only queries. Net sales = gross sales - refunds; refunds count in the month issued.`].join("\n");
+  }
+
+  // The first time an investigation is opened in this browser, its headline types out behind a
+  // blinking cursor and the rest of the page fades in after it. Later visits show it at once.
+  let typing = 0;
+  function typeHeadline(id, text, finalHtml) {
+    const seen = new Set(JSON.parse(localStorage.getItem("lucent-seen") || "[]"));
+    const job = ++typing;
+    const done = () => { $("headline").innerHTML = finalHtml; $("top").classList.remove("intro"); };
+    if (seen.has(id) || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+    localStorage.setItem("lucent-seen", JSON.stringify([...seen, id]));
+    $("top").classList.add("intro");
+    const step = Math.max(1, Math.round(text.length / 90)); // about 1.5 seconds, however long the headline
+    let i = 0;
+    (function tick() {
+      if (job !== typing) return;
+      i = Math.min(text.length, i + step);
+      $("headline").innerHTML = esc(text.slice(0, i)) + `<span class="caret"></span>`;
+      if (i < text.length) setTimeout(tick, 16);
+      else setTimeout(() => { if (job === typing) done(); }, 450);
+    })();
   }
 
   function renderEvidence(run) {
@@ -542,11 +529,11 @@
       const pick = (rows, s, mm) => rows.find((x) => x.month === mm && x.segment === s) || zero;
       const total = (mm) => sumOf(r.rows.filter((x) => x.month === mm));
       const isOpen = openMonths.has(m);
-      body += `<tr class="month-row"><td><button type="button" class="tog" data-month="${m}" aria-expanded="${isOpen}" aria-label="${isOpen ? "Hide" : "Show"} segments for ${monthName(m)}">${isOpen ? "−" : "+"}</button>${monthName(m)}</td><td class="muted">All</td>${cell(total(m), sumOf(r.rule_rows.filter((x) => x.month === m)))}${change(total(m).net_cents, prev && total(prev).net_cents)}</tr>`;
-      if (isOpen) body += segs.map((s) => `<tr class="seg-row"><td></td><td>${esc(cap(s))}</td>${cell(pick(r.rows, s, m), pick(r.rule_rows, s, m))}${change(pick(r.rows, s, m).net_cents, prev && pick(r.rows, s, prev).net_cents)}</tr>`).join("");
+      body += `<tr class="month-row"><td>${monthName(m)}</td><td class="muted">All</td>${cell(total(m), sumOf(r.rule_rows.filter((x) => x.month === m)))}${change(total(m).net_cents, prev && total(prev).net_cents)}<td class="tog-cell"><button type="button" class="tog" data-month="${m}" aria-expanded="${isOpen}" aria-label="${isOpen ? "Hide" : "Show"} segments for ${monthName(m)}">${isOpen ? "−" : "+"}</button></td></tr>`;
+      if (isOpen) body += segs.map((s) => `<tr class="seg-row"><td></td><td>${esc(cap(s))}</td>${cell(pick(r.rows, s, m), pick(r.rule_rows, s, m))}${change(pick(r.rows, s, m).net_cents, prev && pick(r.rows, s, prev).net_cents)}<td></td></tr>`).join("");
       prev = m;
     }
-    $("r-table").innerHTML = `<table><thead><tr><th><button type="button" class="tog" data-month="*" aria-expanded="${allOpen}" aria-label="${allOpen ? "Hide" : "Show"} all segments">${allOpen ? "−" : "+"}</button>Month</th><th>Segment</th><th>Gross</th><th>Refunds</th><th>Net</th><th>Net vs prior month</th></tr></thead><tbody>${body}</tbody></table>`;
+    $("r-table").innerHTML = `<table><thead><tr><th>Month</th><th>Segment</th><th>Gross</th><th>Refunds</th><th>Net</th><th>Net vs prior month</th><th class="tog-cell"><button type="button" class="tog" data-month="*" aria-expanded="${allOpen}" aria-label="${allOpen ? "Hide" : "Show"} all segments">${allOpen ? "−" : "+"}</button></th></tr></thead><tbody>${body}</tbody></table>`;
     lastReport = r;
     $("r-note").hidden = r.follows_rules;
     $("r-note").textContent = r.follows_rules ? "" : "These figures break a company rule on purpose. Red figures show what the company rule gives underneath.";

@@ -103,7 +103,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   font-family: var(--sans); font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
   padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor;
 }
-.badge.LIVE { color: var(--up); }
+.badge.LIVE { color: var(--up); display: inline-flex; align-items: center; gap: 6px; }
+.badge.LIVE::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: #22B573;
+  box-shadow: 0 0 0 0 rgba(34, 181, 115, .55); animation: live 2s ease-out infinite;
+}
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgba(34, 181, 115, .55); } 70% { box-shadow: 0 0 0 7px rgba(34, 181, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 181, 115, 0); } }
 .badge.REPLAY { color: var(--accent); }
 .badge.SIMULATED { color: var(--warn); }
 .badge.status-complete { color: var(--up); }
@@ -277,14 +282,14 @@ pre.sql {
 .fold > summary::-webkit-details-marker, .inline-fold > summary::-webkit-details-marker { display: none; }
 /* Folds open with a + before the title and close with a −, the same as the smaller inline folds */
 .fold-hint { display: none; }
-.fold > summary::before { content: "+"; color: var(--accent); font-size: 18px; line-height: 1; width: 14px; flex: none; }
-.fold[open] > summary::before { content: "−"; }
+/* Every + and − sits at the right edge, opposite its text */
+.fold > summary::after, .inline-fold > summary::after { content: "+"; margin-left: auto; color: var(--accent); font-size: 18px; line-height: 1; }
+.fold[open] > summary::after, .inline-fold[open] > summary::after { content: "−"; }
 .fold > summary { justify-content: flex-start !important; gap: 10px; }
 .fold-body { padding: 0 22px 20px; }
-.inline-fold { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.inline-fold { margin-top: 0; border-top: 1px solid var(--rule); padding: 14px 0; }
 .inline-fold > summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; }
-.inline-fold > summary::before { content: "+ "; font-family: var(--sans); color: var(--accent); }
-.inline-fold[open] > summary::before { content: "− "; }
+.inline-fold > summary { display: flex; align-items: center; }
 .checks { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .checks li { display: flex; gap: 10px; align-items: baseline; }
 
@@ -382,3 +387,24 @@ tr.month-total td { font-weight: 500; border-bottom: 1px solid var(--border); }
 .tog { font: inherit; font-size: 16px; line-height: 1; width: 22px; padding: 0; margin-right: 8px; border: 0; background: none; color: var(--accent); cursor: pointer; }
 tr.month-row td { font-weight: 500; }
 tr.seg-row td { color: var(--muted); }
+
+/* Headline typing on first open */
+.caret { display: inline-block; width: 3px; height: .9em; margin-left: 3px; vertical-align: -0.08em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+#top > :not(#run-head), #run-head > * { transition: opacity .6s var(--ease), transform .6s var(--ease); }
+#top.intro > :not(#run-head) { opacity: 0; transform: translateY(8px); }
+#top.intro #run-head > :not(#headline) { opacity: 0; }
+
+/* Chart tooltip */
+.tip {
+  position: fixed; z-index: 20; pointer-events: none; padding: 10px 12px; border-radius: 10px;
+  background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5;
+  display: grid; grid-template-columns: auto auto; gap: 2px 16px; box-shadow: 0 8px 24px rgba(16, 20, 28, .18);
+}
+.tip[hidden] { display: none; }
+.tip b:first-child { grid-column: 1 / -1; margin-bottom: 4px; font-weight: 600; }
+.tip span:nth-of-type(even) { text-align: right; font-variant-numeric: tabular-nums; }
+.tip .r { color: #FEB7C8; }
+.bridge g.bar { cursor: default; }
+.tog-cell { width: 32px; text-align: right; }
+.tog-cell .tog { margin: 0; }
