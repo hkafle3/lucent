@@ -33,6 +33,9 @@
     $("banner").hidden = !text;
     $("banner").className = "banner " + (kind || "");
     $("banner").textContent = text || "";
+    // Short confirmations clear themselves; errors stay until the next action.
+    clearTimeout(banner.t);
+    if (kind === "info" && /deleted|copied/i.test(text)) banner.t = setTimeout(() => banner(""), 3000);
   }
 
   // One question box serves both buttons: a new question, or a follow-up to the open run.
@@ -71,17 +74,47 @@
     const parentOf = (r) => r.parent_id || r.replay_of;
     const shown = (r) => !r.replay_of || (current && r.id === current.id);
     const children = (id) => runs.filter((r) => parentOf(r) === id && shown(r));
-    const item = (r, depth) => `<a class="rail-item ${current && r.id === current.id ? "active" : ""} ${depth ? "child" : ""}" href="#run=${r.id}" title="${MODE_HELP[r.mode] || ""}">
-        <span class="rail-q">${r.replay_of ? "Re-check · " : ""}${esc(r.question)}</span></a>`
+    const pins = pinned();
+    const item = (r, depth) => `<div class="rail-row ${current && r.id === current.id ? "active" : ""} ${depth ? "child" : ""}">
+        <a class="rail-item" href="#run=${r.id}" title="${MODE_HELP[r.mode] || ""}"><span class="rail-q">${r.replay_of ? "Re-check · " : ""}${esc(r.question)}</span></a>
+        <span class="rail-actions">
+          ${depth ? "" : `<button type="button" class="rail-act ${pins.has(r.id) ? "on" : ""}" data-pin="${r.id}" title="${pins.has(r.id) ? "Unpin" : "Pin to the top"}" aria-label="${pins.has(r.id) ? "Unpin" : "Pin"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6zM8 8.5V14"/></svg></button>`}
+          <button type="button" class="rail-act" data-del="${r.id}" title="Delete" aria-label="Delete"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg></button>
+        </span></div>`
       + children(r.id).map((c) => item(c, depth + 1)).join("");
     const top = runs.filter((r) => !parentOf(r) || !runs.some((p) => p.id === parentOf(r)));
+    const pinnedTop = top.filter((r) => pins.has(r.id)), rest = top.filter((r) => !pins.has(r.id));
     const html = q
       ? runs.filter((r) => shown(r) && r.question.toLowerCase().includes(q)).map((r) => item(r, 0)).join("")
-      : top.filter((r) => r.mode !== "SIMULATED").map((r) => item(r, 0)).join("")
+      : (pinnedTop.length ? `<div class="rail-group first">Pinned</div>` + pinnedTop.map((r) => item(r, 0)).join("") + `<div class="rail-group">Recent</div>` : "")
+        + rest.filter((r) => r.mode !== "SIMULATED").map((r) => item(r, 0)).join("")
         + (top.some((r) => r.mode === "SIMULATED")
-          ? `<div class="rail-group">Scripted demos</div>` + top.filter((r) => r.mode === "SIMULATED").map((r) => item(r, 0)).join("") : "");
+          ? `<div class="rail-group">Scripted demos</div>` + rest.filter((r) => r.mode === "SIMULATED").map((r) => item(r, 0)).join("") : "");
     $("rail-list").innerHTML = html || `<div class="rail-mode" style="padding:8px">${q ? "No match." : "No saved investigations yet."}</div>`;
   }
+
+  // Pins are kept in this browser. Delete removes the saved file, after a confirmation.
+  const pinned = () => new Set(JSON.parse(localStorage.getItem("lucent-pins") || "[]"));
+  $("rail-list").addEventListener("click", async (e) => {
+    const pin = e.target.closest("[data-pin]"), del = e.target.closest("[data-del]");
+    if (pin) {
+      const p = pinned(), id = pin.dataset.pin;
+      p.has(id) ? p.delete(id) : p.add(id);
+      localStorage.setItem("lucent-pins", JSON.stringify([...p]));
+      return drawRail();
+    }
+    if (del) {
+      const r = runs.find((x) => x.id === del.dataset.del);
+      if (!r || !confirm(`Delete "${r.question}"?\n\nThis removes its saved file. Follow-ups under it stay, as their own entries.`)) return;
+      try {
+        await api(`/api/runs/${r.id}`, { method: "DELETE" });
+      } catch (err) { return banner(err.message, "error"); }
+      const wasOpen = current && current.id === r.id;
+      await refreshRail();
+      if (wasOpen) location.hash = runs.length ? `run=${landing().id}` : "new";
+      banner("Investigation deleted.", "info");
+    }
+  });
 
   // The first answer to show: the newest one the model gave, not a re-check or a scripted demo.
   const landing = () => (runs.find((r) => r.mode === "LIVE" && !r.replay_of && !r.parent_id) || runs[0]);
@@ -100,6 +133,7 @@
     $("meta-row").hidden = true;
     $("stop-note").hidden = true;
     $("headline").textContent = "Ask what changed in sales.";
+    $("run-head").classList.add("no-rule");
     for (const id of ["followup-btn", "export-menu"]) $(id).hidden = true;
     showCommand(true);
   }

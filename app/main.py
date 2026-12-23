@@ -47,6 +47,15 @@ def get_run(run_id: str):
     return _load(run_id)
 
 
+@app.delete("/api/runs/{run_id}", status_code=204)
+def delete_run(run_id: str):
+    try:
+        store.delete(run_id)
+    except FileNotFoundError:
+        raise HTTPException(404, f"no saved investigation {run_id}")
+    return Response(status_code=204)
+
+
 @app.post("/api/runs")
 def ask(body: Ask):
     question = body.question.strip()

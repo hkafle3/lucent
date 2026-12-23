@@ -59,3 +59,16 @@ def test_csv_export_is_in_dollars(client):
     lines = client.get(f"/api/runs/{run_id}/export.csv").text.splitlines()
     assert lines[0].startswith("section,group,period")
     assert any(",950.00,15.00,935.00," in line for line in lines)  # August: gross, refunds, net
+
+
+def test_delete_run_removes_its_file(client):
+    from app import store
+    src = next(store.RUNS.glob("*.json"))
+    copy = store.RUNS / "test-delete-me.json"
+    copy.write_text(src.read_text())
+    try:
+        assert client.delete("/api/runs/test-delete-me").status_code == 204
+        assert not copy.exists()
+        assert client.delete("/api/runs/test-delete-me").status_code == 404
+    finally:
+        copy.unlink(missing_ok=True)

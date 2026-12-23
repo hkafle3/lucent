@@ -31,6 +31,13 @@ def list_runs() -> list[dict]:
     return [{k: r.get(k) for k in ("id", "parent_id", "replay_of", "question", "created_at", "mode", "status")} for r in runs]
 
 
+def delete(run_id: str) -> None:
+    path = RUNS / f"{Path(run_id).name}.json"
+    if not path.exists():
+        raise FileNotFoundError(run_id)
+    path.unlink()
+
+
 def _usd(cents: int) -> str:
     return f"{cents / 100:.2f}"
 

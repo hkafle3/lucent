@@ -98,7 +98,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   margin: 0; max-width: 920px;
 }
 /* The key change in the headline is marked like a highlighter pen, in the palette's sky blue */
-.title .accent { color: inherit; background: linear-gradient(transparent 40%, rgba(155, 199, 253, .55) 40%, rgba(155, 199, 253, .55) 96%, transparent 96%); padding: 0 4px; margin: 0 -4px; border-radius: 3px; }
+.title .accent { color: inherit; background: rgba(155, 199, 253, .38); padding: 0 .12em; border-radius: .14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 ::selection { background: rgba(155, 199, 253, .55); }
 #run-head.no-rule { border-bottom: 0; }
 #kpis[hidden], #story[hidden] { display: none; }
@@ -422,3 +422,26 @@ tr.seg-row td { color: var(--muted); }
 .bridge g.bar { cursor: default; }
 .tog-cell { width: 32px; text-align: right; }
 .tog-cell .tog { margin: 0; }
+
+/* No divider between the figures and the chart */
+.strip { border-bottom: 0 !important; }
+
+/* Saved list rows: pin and delete appear on hover */
+.rail-row { position: relative; border-radius: 8px; }
+.rail-row .rail-item { padding-right: 52px; }
+.rail-row:hover { background: rgba(16, 20, 28, .045); }
+.rail-row .rail-item:hover { background: none; }
+.rail-row.active { background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(16, 20, 28, .05); }
+.rail-row.child { margin-left: 12px; border-left: 2px solid var(--sky); border-radius: 0 8px 8px 0; }
+.rail-row.child .rail-item { margin: 0; border: 0; padding-left: 10px; }
+.rail-actions { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; opacity: 0; transition: opacity .15s var(--ease); }
+.rail-row:hover .rail-actions, .rail-row:focus-within .rail-actions { opacity: 1; }
+.rail-act { width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--soft); cursor: pointer; padding: 0; }
+.rail-act:hover { background: rgba(16, 20, 28, .07); color: var(--ink); }
+.rail-act[data-del]:hover { color: var(--down); }
+.rail-act.on { color: var(--accent); }
+.rail-row:has(.rail-act.on) .rail-actions { opacity: 1; }
+.rail-row:has(.rail-act.on) .rail-actions [data-del] { opacity: 0; }
+.rail-row:hover .rail-actions [data-del] { opacity: 1; }
+.rail-act svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.rail-group.first { padding-top: 4px; }
