@@ -286,6 +286,12 @@
         stroke="${x.color}" stroke-width="34" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 110 110)"/>`; off += len; return html; }).join("")}
     </svg>`;
   }
+  // Draws a pie only when its slices change (key); otherwise only lights up the picked slice,
+  // so pointing at it never redraws or restarts its animation.
+  function paintPie(slot, key, slices, sel) {
+    if (slot.dataset.key !== String(key)) { slot.innerHTML = donut(slices(), sel); slot.dataset.key = key; slot.classList.toggle("again", !!slot.dataset.drawn); slot.dataset.drawn = 1; }
+    if (sel >= 0) slot.querySelectorAll(".arc").forEach((a, i) => a.classList.toggle("on", i === sel));
+  }
   const chips = (names, sel) => `<div class="chips">${names.map((n, i) => `<button type="button" class="chip ${i === sel ? "on" : ""}" data-i="${i}">${n}</button>`).join("")}</div>`;
   // Pointing at any part with data-i shows it; clicking keeps it; leaving goes back to the kept one.
   function pickable(box, first, show) {
@@ -297,11 +303,14 @@
   }
 
   const SALES = /\b(sales|net|gross|refunds?|revenue)\b/i;
+  const parentCache = {};
   function aboutSales(run) {
     if (SALES.test(run.question)) return true;
     // A follow-up such as "Break that down by segment" keeps the subject of the question it follows.
-    const parent = run.parent_id && runs.find((r) => r.id === run.parent_id);
-    return !!(parent && SALES.test(parent.question) && /\b(break|split|by|segment|per)\b/i.test(run.question));
+    if (!run.parent_id || !/\b(break|split|by|segment|per)\b/i.test(run.question)) return false;
+    const parent = runs.find((r) => r.id === run.parent_id) || parentCache[run.parent_id];
+    // A sales breakdown carries the breakdown block even before its parent is known.
+    return parent ? SALES.test(parent.question) : !!(run.report && run.report.breakdown && run.report.breakdown.rows.length);
   }
 
   // Questions that are not about sales get a chart of the query result their answer rests on
@@ -358,7 +367,7 @@
     };
     const show = (k) => {
       box.querySelectorAll(".ibar, .chip").forEach((b) => b.classList.toggle("on", +b.dataset.i === k));
-      if ($("pie-slot")) $("pie-slot").innerHTML = donut(list.map((it, i) => ({ name: it.name, v: it.v, color: PALETTE[i % PALETTE.length] })), k);
+      if ($("pie-slot")) paintPie($("pie-slot"), "all", () => list.map((it, i) => ({ name: it.name, v: it.v, color: PALETTE[i % PALETTE.length] })), k);
       $("pick-name").textContent = list[k].name;
       $("pick-val").innerHTML = fmt(list[k]);
     };
@@ -430,7 +439,7 @@
         <div class="chart-key"><span><i style="background:#9BC7FD"></i>Net sales</span><span><i style="background:#FEB7C8"></i>Refunds</span></div>`;
       pickable($("bridge"), first, (k) => {
         $("bridge").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
-        $("sales-pie").innerHTML = donut([{ name: "Net sales", v: items[k].cur.net_cents, color: "var(--sky)" }, { name: "Refunds", v: items[k].cur.refunds_cents, color: "var(--pink)", i: k }].map((x) => ({ ...x, i: k })), -1);
+        paintPie($("sales-pie"), k, () => [{ name: "Net sales", v: items[k].cur.net_cents, color: "var(--sky)" }, { name: "Refunds", v: items[k].cur.refunds_cents, color: "var(--pink)" }].map((x) => ({ ...x, i: k })), -1);
         drawStrip(items[k].cur, items[k].prev, items[k].who);
       });
       return;
@@ -484,7 +493,7 @@
       </div>`;
     if (VIEW !== "table") pickable($("map"), 0, (k) => {
       $("map").querySelectorAll(".share-part, .chip").forEach((x) => x.classList.toggle("on", +x.dataset.i === k));
-      if ($("seg-pie")) $("seg-pie").innerHTML = donut(rows.map((r, i) => ({ name: who(r), v: Math.abs(r.dN), color: PALETTE[i % PALETTE.length] })), k);
+      if ($("seg-pie")) paintPie($("seg-pie"), "all", () => rows.map((r, i) => ({ name: who(r), v: Math.abs(r.dN), color: PALETTE[i % PALETTE.length] })), k);
       const r = rows[k];
       $("seg-name").textContent = who(r);
       $("seg-val").innerHTML = `<span class="${r.dN < 0 ? "down" : r.dN > 0 ? "up" : ""}">${signed(r.dN)}</span>`;

@@ -569,3 +569,10 @@ details.evidence[open] { padding-bottom: 8px; }
 #map.map { display: block; }
 @media (prefers-reduced-motion: reduce) { .donut, .share-bar { animation: none; } }
 .donut .arc { fill: none; }
+
+.pie-wrap.again .donut { animation: none; }
+/* The measure toggle matches the format switch: small and quiet */
+.ichart-measure.seg { display: inline-flex; width: auto; border: 1px solid var(--border); border-radius: 999px; padding: 2px; gap: 2px; background: none; }
+.ichart-measure.seg button { all: unset; cursor: pointer; font-size: 12px; color: var(--muted); padding: 4px 12px; border-radius: 999px; flex: none; }
+.ichart-measure.seg button:hover { color: var(--ink); }
+.ichart-measure.seg button.month.start { background: var(--accent-soft); color: var(--accent); }
