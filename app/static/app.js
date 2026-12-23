@@ -149,7 +149,7 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = text; return; }
     el.textContent = "";
     let i = 0;
-    const step = () => { if (run !== greetJob) return; el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 45 + Math.random() * 45); };
+    const step = () => { if (run !== greetJob) return; el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 24 + Math.random() * 18); };
     setTimeout(step, 250);
   }
 
