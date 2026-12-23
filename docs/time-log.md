@@ -30,6 +30,6 @@ Times are in EST. The 8-hour budget covers everything: reading, data, build, doc
 
 | Date | Start | End | Minutes | Work done by Claude Code while the candidate was away | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 | 22:55 | **TO CONFIRM** | **TO CONFIRM** | Fixes from the Codex check, merge to main, documentation, README screenshots, slide deck | commits 2fd73aa onward |
+| 2026-12-22 | 22:55 | 23:07 | 13 | Fixes from the Codex check, merge to main, documentation, README screenshots, slide deck | commits 2fd73aa onward |
 
 The second table is agent time with no one at the keyboard. It is listed so the record is complete, and it is not counted in the candidate's total. The candidate's own review of that work, before submission, still needs adding: **TO CONFIRM**.
