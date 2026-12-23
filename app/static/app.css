@@ -594,3 +594,8 @@ details.evidence[open] { padding-bottom: 8px; }
 
 #splash.busy { display: none; }
 #top.empty-page > .loader { order: -1; flex: 1; align-content: center; margin: 0 auto; grid-template: repeat(3, 10px) / repeat(3, 10px); }
+
+/* Many bars stay on one row and scroll sideways instead of wrapping */
+#answer-data .ibars { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 0 4px 10px; scrollbar-width: thin; scrollbar-color: rgba(16,20,28,.15) transparent; }
+#answer-data .ibar { flex: none; scroll-snap-align: start; }
+#answer-data .ibars { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
