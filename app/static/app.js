@@ -170,12 +170,14 @@
     $("question").value = run.question;
 
     // Highlight the first money phrase of the headline, e.g. "fell $95.00".
-    const headline = esc(report ? report.headline : "No report was produced.");
+    // Keep the headline to the high-level change: details in brackets are left to the chart.
+    const plain = report ? report.headline.replace(/\s*\([^)]*\)/g, "") : "No report was produced.";
+    const headline = esc(plain);
     $("headline").classList.toggle("long", headline.length > 140);
     // Colour only the key change: red when it went down, green when it went up.
     const finalHtml = headline.replace(/(fell|dropped|declined|decreased|rose|grew|increased)\s+\$[\d,]+(?:\.\d{2})?/i,
       (m, verb) => `<span class="accent ${/fell|dropped|declined|decreased/i.test(verb) ? "down" : "up"}">${m}</span>`);
-    typeHeadline(run.id, report ? report.headline : "No report was produced.", finalHtml);
+    typeHeadline(run.id, plain, finalHtml);
     $("mode-badge").textContent = run.mode;
     $("mode-badge").className = "badge " + run.mode;
     $("mode-note").textContent = {
