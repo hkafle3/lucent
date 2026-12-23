@@ -504,3 +504,5 @@ details.evidence[open] { padding-bottom: 8px; }
 #top.intro #run-head > #asked { opacity: 1; }
 #data-view .rules, #data-view .facts { max-width: none; }
 #run-head .title { max-width: none; }
+.below-table .coverage { margin: 12px 0 0; }
+.below-table .rule-test { margin-top: 22px; }
