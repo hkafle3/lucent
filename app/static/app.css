@@ -482,3 +482,7 @@ details.evidence[open] { padding-bottom: 8px; }
 .fold > summary, details.evidence > summary { box-sizing: border-box; height: 56px; padding-top: 0; padding-bottom: 0; }
 .icon-submit { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .icon-submit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.main { padding-bottom: 48px; }
+.below-table .rule-test { margin-top: 28px; }
+.rule-test .fold-body > p { margin-top: 0; }
+.below-table .coverage { margin-top: 16px; }
