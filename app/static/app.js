@@ -173,7 +173,7 @@
     // Keep the headline to the high-level change: details in brackets are left to the chart.
     const plain = report ? report.headline.replace(/\s*\([^)]*\)/g, "") : "No report was produced.";
     const headline = esc(plain);
-    $("headline").classList.toggle("long", headline.length > 140);
+    $("headline").classList.remove("long"); // every answer at the same size
     // Colour only the key change: red when it went down, green when it went up.
     const finalHtml = headline.replace(/(fell|dropped|declined|decreased|rose|grew|increased)\s+\$[\d,]+(?:\.\d{2})?/i,
       (m, verb) => `<span class="accent ${/fell|dropped|declined|decreased/i.test(verb) ? "down" : "up"}">${m}</span>`);
@@ -627,7 +627,7 @@
     }
     $("r-table").innerHTML = `<table><thead><tr><th>Month</th><th>Segment</th><th>Gross</th><th>Refunds</th><th>Net</th><th>Net vs prior month</th><th class="tog-cell"><button type="button" class="tog" data-month="*" aria-expanded="${allOpen}" aria-label="${allOpen ? "Hide" : "Show"} all segments">${allOpen ? "−" : "+"}</button></th></tr></thead><tbody>${body}</tbody></table>`;
     lastReport = r;
-    $("r-note").hidden = r.follows_rules;
+    $("r-note").hidden = true;
     $("r-note").textContent = r.follows_rules ? "" : "These figures break a company rule on purpose. Red figures show what the company rule gives underneath.";
     $("r-sql").textContent = `-- start = ${r.params.start}, end (excluded) = ${r.params.end}\n${r.sql}`;
     $("r-raw").innerHTML = `<table><thead><tr>${["month", "segment", ...fields].map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`

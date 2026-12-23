@@ -498,4 +498,5 @@ details.evidence[open] { padding-bottom: 8px; }
 .below-table .coverage { margin-left: 23px; }
 #data-view .card { border: 0; background: none; padding: 0; margin-top: 36px; border-radius: 0; box-shadow: none; }
 #data-view li, #data-view .rules li, #data-view .checks li, #data-view .facts li { border: 0; }
-#data-view th, #data-view td { border: 0; }
+#run-head .toolbar { margin: 0 0 6px; }
+.rule-test .fold-body .report-controls { margin-top: 0; }
